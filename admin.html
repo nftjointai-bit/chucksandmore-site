@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin · &amp; more</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Fraunces:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F2EDE3;
+    --cream-2:#E8E1D2;
+    --ink:#0D0D0D;
+    --ink-2:#1A1A1A;
+    --coral:#FF4521;
+    --coral-soft:#FF6B47;
+    --butter:#F4D03F;
+    --moss:#3E5A3A;
+    --line:rgba(13,13,13,0.12);
+    --line-2:rgba(13,13,13,0.06);
+    --display:'Bricolage Grotesque', system-ui, sans-serif;
+    --serif:'Fraunces', 'Times New Roman', serif;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+  html,body{background:var(--cream);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.5}
+  a{color:inherit}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  img{display:block;max-width:100%;height:auto}
+  input,select,textarea{font-family:inherit;font-size:14px;color:inherit}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 28px;border-bottom:1px solid var(--line);
+    background:var(--cream);position:sticky;top:0;z-index:20;
+  }
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand .amp{font-family:var(--serif);font-style:italic;font-size:34px;color:var(--coral);line-height:1}
+  .brand .name{font-weight:600;letter-spacing:-0.01em;font-size:18px}
+  .brand .sub{font-family:var(--mono);font-size:10px;letter-spacing:0.18em;text-transform:uppercase;opacity:0.5;margin-left:10px}
+  .topbar-right{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase}
+  .topbar-right .who{opacity:0.6}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:10px 18px;border-radius:999px;
+    background:var(--ink);color:var(--cream);
+    font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    border:1px solid var(--ink);transition:all .18s ease;
+  }
+  .btn:hover{background:var(--coral);border-color:var(--coral)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+  .btn.coral{background:var(--coral);border-color:var(--coral);color:var(--cream)}
+  .btn.coral:hover{background:var(--ink);border-color:var(--ink)}
+  .btn.sm{padding:7px 12px;font-size:10px}
+  .btn[disabled]{opacity:0.4;cursor:not-allowed}
+
+  main{max-width:1180px;margin:0 auto;padding:40px 28px 120px}
+
+  h1.page-title{
+    font-family:var(--display);font-weight:600;letter-spacing:-0.02em;
+    font-size:56px;line-height:1;margin-bottom:6px;
+  }
+  h1.page-title em{font-family:var(--serif);font-style:italic;color:var(--coral);font-weight:400}
+  .page-sub{font-family:var(--mono);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;opacity:0.55;margin-bottom:36px}
+
+  .toolbar{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:14px 18px;border:1px solid var(--line);border-radius:14px;
+    background:rgba(255,255,255,0.4);margin-bottom:24px;
+  }
+  .toolbar .count{font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.6;margin-right:auto}
+  .toolbar .status{font-family:var(--mono);font-size:11px;letter-spacing:0.12em}
+  .status.dirty{color:var(--coral)}
+  .status.saved{color:var(--moss)}
+  .status.saving{opacity:0.6}
+
+  .list{display:flex;flex-direction:column;gap:14px}
+
+  .row{
+    display:grid;
+    grid-template-columns:28px 128px 1.4fr 1fr 120px 160px 36px 88px;
+    gap:14px;align-items:center;
+    padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px;
+    transition:border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  .row:hover{border-color:rgba(13,13,13,0.2)}
+  .row.dragging{opacity:0.4}
+  .row.drag-over{border-color:var(--coral);box-shadow:0 0 0 2px rgba(255,69,33,0.15)}
+  .row.unavailable{background:rgba(13,13,13,0.03)}
+  .row.unavailable .thumb,.row.unavailable .field input{opacity:0.55}
+
+  .handle{
+    display:flex;align-items:center;justify-content:center;
+    height:100%;color:rgba(13,13,13,0.35);cursor:grab;user-select:none;
+    font-size:18px;letter-spacing:-2px;
+  }
+  .handle:active{cursor:grabbing}
+  .handle:hover{color:var(--ink)}
+
+  .thumb{
+    position:relative;width:128px;height:128px;border-radius:10px;overflow:hidden;
+    background:var(--cream-2);
+    display:flex;align-items:center;justify-content:center;
+    border:1px dashed rgba(13,13,13,0.18);
+    cursor:pointer;
+  }
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb .empty{font-family:var(--mono);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.5;text-align:center;padding:0 10px}
+  .thumb.drop{border-color:var(--coral);background:rgba(255,69,33,0.08)}
+  .thumb .overlay{
+    position:absolute;inset:0;background:rgba(13,13,13,0.55);color:var(--cream);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;transition:opacity .15s ease;
+    font-family:var(--mono);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+  }
+  .thumb:hover .overlay{opacity:1}
+  .thumb.uploading .overlay{opacity:1}
+
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{font-family:var(--mono);font-size:9px;letter-spacing:0.16em;text-transform:uppercase;opacity:0.4}
+  .field input,.field select{
+    width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+    background:var(--cream);transition:border-color .15s ease, background .15s ease;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--ink);background:#fff}
+  .field input.name{font-weight:600;letter-spacing:-0.01em;font-size:15px}
+  .field input.price{font-family:var(--mono);font-size:13px}
+
+  .toggle{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .toggle label{font-family:var(--mono);font-size:9px;letter-spacing:0.16em;text-transform:uppercase;opacity:0.4}
+  .switch{
+    position:relative;width:44px;height:24px;border-radius:12px;background:rgba(13,13,13,0.15);
+    transition:background .18s ease;cursor:pointer;
+  }
+  .switch::after{
+    content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+    background:#fff;transition:transform .18s ease;box-shadow:0 1px 3px rgba(0,0,0,0.2);
+  }
+  .switch.on{background:var(--moss)}
+  .switch.on::after{transform:translateX(20px)}
+
+  .row-delete{
+    display:flex;align-items:center;justify-content:center;
+    width:36px;height:36px;border-radius:50%;
+    background:transparent;color:rgba(13,13,13,0.5);border:1px solid var(--line);
+    font-size:16px;transition:all .15s ease;
+  }
+  .row-delete:hover{background:var(--coral);color:var(--cream);border-color:var(--coral)}
+
+  .add-row{
+    margin-top:14px;padding:20px;border:1px dashed rgba(13,13,13,0.25);border-radius:14px;
+    text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:0.16em;text-transform:uppercase;
+    color:rgba(13,13,13,0.55);background:transparent;transition:all .15s ease;cursor:pointer;
+    display:block;width:100%;
+  }
+  .add-row:hover{border-color:var(--ink);color:var(--ink);background:rgba(13,13,13,0.03)}
+
+  .savebar{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:14px;padding:10px 14px;
+    background:var(--ink);color:var(--cream);border-radius:999px;
+    box-shadow:0 14px 40px rgba(13,13,13,0.25);
+    opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;
+  }
+  .savebar.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  .savebar .note{font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;padding:0 8px}
+  .savebar .btn{background:var(--coral);border-color:var(--coral);color:var(--cream)}
+  .savebar .btn:hover{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+  .savebar .btn.ghost{background:transparent;color:var(--cream);border-color:rgba(242,237,227,0.25)}
+  .savebar .btn.ghost:hover{background:rgba(242,237,227,0.1);border-color:rgba(242,237,227,0.4);color:var(--cream)}
+
+  .toast{
+    position:fixed;top:84px;right:28px;padding:12px 18px;border-radius:10px;
+    font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    transform:translateX(120%);transition:transform .25s ease;z-index:30;
+    background:var(--ink);color:var(--cream);
+    box-shadow:0 6px 24px rgba(0,0,0,0.15);
+  }
+  .toast.show{transform:translateX(0)}
+  .toast.err{background:var(--coral)}
+  .toast.ok{background:var(--moss)}
+
+  .empty-state{
+    padding:64px 24px;text-align:center;border:1px dashed var(--line);border-radius:18px;
+    background:rgba(255,255,255,0.4);
+  }
+  .empty-state h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:32px;color:var(--coral);margin-bottom:8px}
+  .empty-state p{opacity:0.65;max-width:440px;margin:0 auto 20px}
+
+  .skeleton{display:flex;flex-direction:column;gap:14px}
+  .skeleton .sk-row{height:160px;border-radius:14px;background:linear-gradient(90deg,rgba(13,13,13,0.04) 0%,rgba(13,13,13,0.08) 50%,rgba(13,13,13,0.04) 100%);background-size:200% 100%;animation:shimmer 1.2s infinite linear}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  /* LOGIN */
+  .gate{
+    min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:40px 20px;
+  }
+  .gate-card{
+    width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:20px;
+    padding:40px 36px;
+  }
+  .gate-card .amp{font-family:var(--serif);font-style:italic;font-size:64px;color:var(--coral);line-height:1;margin-bottom:8px}
+  .gate-card h2{font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:28px;margin-bottom:4px}
+  .gate-card h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--coral)}
+  .gate-card p{font-size:13px;opacity:0.65;margin-bottom:28px}
+  .gate-field{margin-bottom:14px}
+  .gate-field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;opacity:0.5;margin-bottom:6px}
+  .gate-field input{
+    width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+    background:var(--cream);font-size:15px;
+  }
+  .gate-field input:focus{outline:none;border-color:var(--ink);background:#fff}
+  .gate-btn{
+    width:100%;padding:13px;border-radius:999px;background:var(--ink);color:var(--cream);
+    font-family:var(--mono);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;
+    margin-top:10px;transition:background .18s ease;
+  }
+  .gate-btn:hover{background:var(--coral)}
+  .gate-btn[disabled]{opacity:0.5;cursor:not-allowed}
+  .gate-error{color:var(--coral);font-family:var(--mono);font-size:11px;margin-top:12px;min-height:1em}
+  .gate-foot{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;opacity:0.55;text-align:center}
+  .gate-foot a{color:var(--coral);text-decoration:underline}
+
+  .hidden{display:none !important}
+
+  @media (max-width:1000px){
+    .row{grid-template-columns:28px 96px 1fr 1fr 100px 120px 32px 80px;gap:10px;padding:12px}
+    .thumb{width:96px;height:96px}
+    h1.page-title{font-size:40px}
+  }
+  @media (max-width:760px){
+    .row{grid-template-columns:1fr;gap:12px}
+    .handle{justify-content:flex-start;height:auto}
+    .thumb{width:100%;height:180px}
+    main{padding:24px 16px 160px}
+    h1.page-title{font-size:32px}
+    .savebar{left:16px;right:16px;transform:none;justify-content:center}
+    .savebar.show{transform:translateY(0)}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN GATE -->
+<div id="gate" class="gate hidden">
+  <form id="gateForm" class="gate-card">
+    <div class="amp">&amp;</div>
+    <h2>Studio <em>sign-in</em></h2>
+    <p>Enter your admin credentials to edit the product floor.</p>
+    <div class="gate-field">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required />
+    </div>
+    <div class="gate-field">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+    </div>
+    <button id="gateSubmit" type="submit" class="gate-btn">Sign in</button>
+    <div id="gateError" class="gate-error" role="alert"></div>
+    <div class="gate-foot">
+      Forgot your password? <a href="#" id="forgotLink">Email me a reset link</a>
+    </div>
+  </form>
+</div>
+
+<!-- ADMIN APP -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <span class="amp">&amp;</span>
+      <span class="name">more</span>
+      <span class="sub">Admin · Products</span>
+    </div>
+    <div class="topbar-right">
+      <span class="who" id="who"></span>
+      <a class="btn ghost sm" href="/" target="_blank" rel="noopener">View site ↗</a>
+      <button class="btn ghost sm" id="logout">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="page-title">Picked from the <em>floor.</em></h1>
+    <div class="page-sub">03 / This week — drag to reorder · tap image to upload</div>
+
+    <div class="toolbar">
+      <div class="count" id="count">— products</div>
+      <div class="status" id="status">Loaded</div>
+      <button class="btn ghost sm" id="reload" type="button">Reload</button>
+    </div>
+
+    <div id="list" class="list skeleton">
+      <div class="sk-row"></div>
+      <div class="sk-row"></div>
+      <div class="sk-row"></div>
+    </div>
+
+    <button type="button" class="add-row" id="add">+ Add product</button>
+  </main>
+
+  <div class="savebar" id="savebar">
+    <span class="note" id="savebarNote">Unsaved changes</span>
+    <button class="btn ghost" id="discard" type="button">Discard</button>
+    <button class="btn" id="save" type="button">Publish changes</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import {
+  login, logout, getUser, requestPasswordRecovery, handleAuthCallback,
+  onAuthChange, AuthError, MissingIdentityError
+} from 'https://esm.sh/@netlify/identity@1?bundle';
+
+const $ = (id) => document.getElementById(id);
+const gate = $('gate');
+const app = $('app');
+const listEl = $('list');
+const toastEl = $('toast');
+const statusEl = $('status');
+const savebar = $('savebar');
+const savebarNote = $('savebarNote');
+
+const TAGS = ['', 'Embroiderable', 'New', 'Last Pieces'];
+
+let products = [];
+let baseline = '';
+let saving = false;
+
+function uid() {
+  return 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+}
+
+function toast(msg, kind = '') {
+  toastEl.textContent = msg;
+  toastEl.className = 'toast show ' + kind;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { toastEl.className = 'toast ' + kind; }, 2800);
+}
+
+function setStatus(text, kind = '') {
+  statusEl.textContent = text;
+  statusEl.className = 'status ' + kind;
+}
+
+function isDirty() {
+  return JSON.stringify(products) !== baseline;
+}
+
+function updateDirtyUI() {
+  const dirty = isDirty();
+  savebar.classList.toggle('show', dirty && !saving);
+  if (dirty) setStatus('Unsaved changes', 'dirty');
+  else setStatus('All changes published', 'saved');
+  $('count').textContent = `${products.length} product${products.length === 1 ? '' : 's'}`;
+}
+
+function makeRow(p, index) {
+  const row = document.createElement('div');
+  row.className = 'row' + (p.available ? '' : ' unavailable');
+  row.draggable = true;
+  row.dataset.id = p.id;
+
+  row.innerHTML = `
+    <div class="handle" title="Drag to reorder">⋮⋮</div>
+    <div class="thumb" data-action="upload">
+      ${p.image ? `<img alt="" src="${escapeAttr(p.image)}">` : `<span class="empty">Tap or drop<br>an image</span>`}
+      <div class="overlay">Change image</div>
+    </div>
+    <div class="field">
+      <label>Name</label>
+      <input class="name" data-field="name" value="${escapeAttr(p.name)}" placeholder="Heritage Tee" />
+    </div>
+    <div class="field">
+      <label>Category</label>
+      <input data-field="category" value="${escapeAttr(p.category)}" placeholder="Heavy Cotton · 6 Cols" />
+    </div>
+    <div class="field">
+      <label>Price</label>
+      <input class="price" data-field="price" value="${escapeAttr(p.price)}" placeholder="$48" />
+    </div>
+    <div class="field">
+      <label>Badge</label>
+      <select data-field="tag">
+        ${TAGS.map(t => `<option value="${escapeAttr(t)}" ${t === p.tag ? 'selected' : ''}>${t || '— none —'}</option>`).join('')}
+      </select>
+    </div>
+    <div class="toggle" title="Toggle availability">
+      <label>Live</label>
+      <div class="switch ${p.available ? 'on' : ''}" data-action="toggle-available" role="switch" aria-checked="${p.available}" tabindex="0"></div>
+    </div>
+    <button class="row-delete" data-action="delete" title="Remove product" aria-label="Remove product">×</button>
+  `;
+
+  // text field bindings
+  row.querySelectorAll('input[data-field], select[data-field]').forEach((el) => {
+    el.addEventListener('input', () => {
+      const field = el.dataset.field;
+      p[field] = el.value;
+      updateDirtyUI();
+    });
+  });
+
+  // availability toggle
+  const toggle = row.querySelector('[data-action="toggle-available"]');
+  const setAvail = (val) => {
+    p.available = val;
+    toggle.classList.toggle('on', val);
+    toggle.setAttribute('aria-checked', String(val));
+    row.classList.toggle('unavailable', !val);
+    updateDirtyUI();
+  };
+  toggle.addEventListener('click', () => setAvail(!p.available));
+  toggle.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setAvail(!p.available); } });
+
+  // delete
+  row.querySelector('[data-action="delete"]').addEventListener('click', () => {
+    if (!confirm(`Remove "${p.name || 'this product'}" from the site?`)) return;
+    products = products.filter(x => x.id !== p.id);
+    render();
+  });
+
+  // image: click / drop / paste URL (shift-click)
+  const thumb = row.querySelector('.thumb');
+  thumb.addEventListener('click', (e) => {
+    if (e.shiftKey) {
+      const url = prompt('Paste image URL', p.image || '');
+      if (url !== null) { p.image = url.trim(); render(); }
+      return;
+    }
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.accept = 'image/*';
+    picker.addEventListener('change', () => {
+      if (picker.files && picker.files[0]) handleUpload(p, picker.files[0], thumb);
+    });
+    picker.click();
+  });
+  thumb.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); thumb.classList.add('drop'); });
+  thumb.addEventListener('dragleave', (e) => { e.stopPropagation(); thumb.classList.remove('drop'); });
+  thumb.addEventListener('drop', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    thumb.classList.remove('drop');
+    const file = e.dataTransfer?.files?.[0];
+    if (file && file.type.startsWith('image/')) handleUpload(p, file, thumb);
+  });
+
+  // drag-reorder
+  row.addEventListener('dragstart', (e) => {
+    if (e.target.closest('.thumb') || e.target.closest('input') || e.target.closest('select')) {
+      e.preventDefault(); return;
+    }
+    row.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', p.id);
+  });
+  row.addEventListener('dragend', () => {
+    row.classList.remove('dragging');
+    document.querySelectorAll('.row.drag-over').forEach(r => r.classList.remove('drag-over'));
+  });
+  row.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    const dragging = document.querySelector('.row.dragging');
+    if (!dragging || dragging === row) return;
+    document.querySelectorAll('.row.drag-over').forEach(r => r.classList.remove('drag-over'));
+    row.classList.add('drag-over');
+  });
+  row.addEventListener('drop', (e) => {
+    e.preventDefault();
+    row.classList.remove('drag-over');
+    const sourceId = e.dataTransfer.getData('text/plain');
+    if (!sourceId || sourceId === p.id) return;
+    const from = products.findIndex(x => x.id === sourceId);
+    const to = products.findIndex(x => x.id === p.id);
+    if (from < 0 || to < 0) return;
+    const [moved] = products.splice(from, 1);
+    products.splice(to, 0, moved);
+    render();
+  });
+
+  return row;
+}
+
+async function handleUpload(product, file, thumbEl) {
+  if (file.size > 5 * 1024 * 1024) {
+    toast('Image is larger than 5 MB', 'err');
+    return;
+  }
+  thumbEl.classList.add('uploading');
+  const overlay = thumbEl.querySelector('.overlay');
+  if (overlay) overlay.textContent = 'Uploading…';
+  try {
+    const res = await fetch('/api/product-image', {
+      method: 'POST',
+      headers: { 'Content-Type': file.type },
+      body: file,
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    product.image = data.url;
+    toast('Image uploaded', 'ok');
+    render();
+  } catch (err) {
+    toast('Upload failed: ' + (err.message || err), 'err');
+  } finally {
+    thumbEl.classList.remove('uploading');
+    if (overlay) overlay.textContent = 'Change image';
+  }
+}
+
+function render() {
+  listEl.classList.remove('skeleton');
+  listEl.innerHTML = '';
+  if (products.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = `
+      <h3>No products yet.</h3>
+      <p>Add your first piece — it will appear on the homepage once you publish.</p>
+      <button class="btn coral" id="addFirst">+ Add first product</button>
+    `;
+    listEl.appendChild(empty);
+    empty.querySelector('#addFirst').addEventListener('click', addProduct);
+  } else {
+    products.forEach((p, i) => listEl.appendChild(makeRow(p, i)));
+  }
+  updateDirtyUI();
+}
+
+function addProduct() {
+  products.push({
+    id: uid(),
+    name: '',
+    category: '',
+    price: '',
+    image: '',
+    tag: '',
+    available: true,
+  });
+  render();
+  // Focus the new row's name input
+  requestAnimationFrame(() => {
+    const rows = listEl.querySelectorAll('.row');
+    const last = rows[rows.length - 1];
+    last?.querySelector('input.name')?.focus();
+    last?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+}
+
+async function loadProducts() {
+  try {
+    setStatus('Loading…', 'saving');
+    const res = await fetch('/api/products');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    products = (data.products || []).map(p => ({ ...p, available: p.available !== false }));
+    baseline = JSON.stringify(products);
+    render();
+    setStatus('All changes published', 'saved');
+  } catch (err) {
+    toast('Failed to load products: ' + err.message, 'err');
+    setStatus('Load failed', 'dirty');
+  }
+}
+
+async function saveProducts() {
+  if (saving) return;
+  // Validate: require name on every product
+  const bad = products.find(p => !p.name || !p.name.trim());
+  if (bad) { toast('Every product needs a name', 'err'); return; }
+
+  saving = true;
+  setStatus('Publishing…', 'saving');
+  savebarNote.textContent = 'Publishing…';
+  $('save').disabled = true;
+  try {
+    const res = await fetch('/api/products', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ products }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    baseline = JSON.stringify(products);
+    toast('Published to site', 'ok');
+  } catch (err) {
+    if (err.message?.includes('401')) toast('Session expired — sign in again', 'err');
+    else toast('Save failed: ' + err.message, 'err');
+  } finally {
+    saving = false;
+    $('save').disabled = false;
+    savebarNote.textContent = 'Unsaved changes';
+    updateDirtyUI();
+  }
+}
+
+function escapeAttr(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// --- AUTH ---
+
+function showApp(user) {
+  gate.classList.add('hidden');
+  app.classList.remove('hidden');
+  $('who').textContent = user.email;
+  loadProducts();
+}
+
+function showGate() {
+  app.classList.add('hidden');
+  gate.classList.remove('hidden');
+}
+
+async function bootstrap() {
+  try {
+    const result = await handleAuthCallback();
+    if (result?.type === 'recovery') {
+      const pw = prompt('Set a new password (min 8 chars):');
+      if (pw && pw.length >= 8) {
+        const { updateUser } = await import('https://esm.sh/@netlify/identity@1?bundle');
+        await updateUser({ password: pw });
+        toast('Password updated', 'ok');
+      }
+    }
+  } catch (err) {
+    if (err instanceof AuthError) toast(err.message, 'err');
+  }
+
+  const user = await getUser().catch(() => null);
+  if (user) showApp(user); else showGate();
+}
+
+$('gateForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const submit = $('gateSubmit');
+  const errEl = $('gateError');
+  errEl.textContent = '';
+  submit.disabled = true;
+  submit.textContent = 'Signing in…';
+  try {
+    const user = await login($('email').value.trim(), $('password').value);
+    showApp(user);
+  } catch (err) {
+    if (err instanceof MissingIdentityError) {
+      errEl.textContent = 'Identity is not enabled yet. Invite an admin from the Netlify dashboard first.';
+    } else if (err instanceof AuthError) {
+      errEl.textContent = err.status === 401 ? 'Invalid email or password.' : err.message;
+    } else {
+      errEl.textContent = err.message || 'Sign-in failed.';
+    }
+  } finally {
+    submit.disabled = false;
+    submit.textContent = 'Sign in';
+  }
+});
+
+$('forgotLink').addEventListener('click', async (e) => {
+  e.preventDefault();
+  const email = $('email').value.trim() || prompt('Email to send the reset link to:');
+  if (!email) return;
+  try {
+    await requestPasswordRecovery(email);
+    toast('Reset link sent to ' + email, 'ok');
+  } catch (err) {
+    toast(err.message || 'Could not send reset link', 'err');
+  }
+});
+
+$('logout').addEventListener('click', async () => {
+  if (isDirty() && !confirm('You have unsaved changes. Sign out anyway?')) return;
+  await logout();
+  products = []; baseline = '';
+  showGate();
+});
+
+$('add').addEventListener('click', addProduct);
+$('save').addEventListener('click', saveProducts);
+$('discard').addEventListener('click', () => {
+  if (!confirm('Discard unsaved changes?')) return;
+  products = JSON.parse(baseline || '[]');
+  render();
+});
+$('reload').addEventListener('click', () => {
+  if (isDirty() && !confirm('Reload will discard unsaved changes. Continue?')) return;
+  loadProducts();
+});
+
+window.addEventListener('beforeunload', (e) => {
+  if (isDirty()) { e.preventDefault(); e.returnValue = ''; }
+});
+
+onAuthChange((event) => {
+  if (event === 'logout') showGate();
+});
+
+bootstrap();
+</script>
+</body>
+</html>

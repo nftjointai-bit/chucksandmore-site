@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>&amp; more — California Apparel · Embroidery, DTG &amp; Print</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500;1,9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F2EDE3;
+    --cream-2:#E8E1D2;
+    --ink:#0D0D0D;
+    --ink-2:#1A1A1A;
+    --coral:#FF4521;
+    --coral-soft:#FF6B47;
+    --butter:#F4D03F;
+    --moss:#3E5A3A;
+    --line:rgba(13,13,13,0.12);
+    --line-light:rgba(242,237,227,0.15);
+    --display:'Bricolage Grotesque', system-ui, sans-serif;
+    --serif:'Fraunces', 'Times New Roman', serif;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+  html,body{overflow-x:hidden}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:var(--display);
+    font-size:16px;
+    line-height:1.5;
+    cursor:none;
+  }
+
+  ::selection{background:var(--coral);color:var(--cream)}
+
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:none;border:none;background:none;color:inherit}
+  img{display:block;max-width:100%;height:auto}
+
+  /* ============ CUSTOM CURSOR ============ */
+  .cursor{
+    position:fixed;width:12px;height:12px;
+    background:var(--coral);
+    border-radius:50%;
+    pointer-events:none;
+    z-index:9999;
+    transition:transform .15s ease, width .2s, height .2s, background .2s;
+    transform:translate(-50%,-50%);
+    mix-blend-mode:difference;
+  }
+  .cursor.expand{
+    width:48px;height:48px;
+    background:var(--cream);
+  }
+
+  @media (max-width:900px){
+    body{cursor:auto}
+    button,a{cursor:pointer !important}
+    .cursor{display:none}
+  }
+
+  /* ============ LOADER ============ */
+  .loader{
+    position:fixed;inset:0;z-index:10000;
+    background:var(--ink);color:var(--cream);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:280px;
+    color:var(--coral);
+    transition:transform 1.2s cubic-bezier(.76,0,.24,1);
+    line-height:1;
+  }
+  .loader.gone{transform:translateY(-101%)}
+  .loader span{
+    display:inline-block;
+    animation:loaderSpin 1.5s cubic-bezier(.4,0,.2,1) infinite;
+  }
+  @keyframes loaderSpin{
+    0%{transform:rotate(0deg) scale(1)}
+    50%{transform:rotate(180deg) scale(1.15)}
+    100%{transform:rotate(360deg) scale(1)}
+  }
+
+  /* ============ TICKER ============ */
+  .ticker{
+    background:var(--ink);color:var(--cream);
+    overflow:hidden;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    padding:10px 0;
+    position:relative;z-index:5;
+  }
+  .ticker-track{
+    display:flex;gap:48px;
+    white-space:nowrap;
+    animation:scroll 35s linear infinite;
+    width:max-content;
+  }
+  .ticker-track span{display:inline-flex;gap:48px;align-items:center}
+  .ticker-track i{color:var(--coral);font-style:normal;font-size:14px}
+  @keyframes scroll{
+    from{transform:translateX(0)}
+    to{transform:translateX(-50%)}
+  }
+
+  /* ============ NAV ============ */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(242,237,227,0.85);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--line);
+    padding:18px 32px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .logo{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:24px;
+    letter-spacing:-0.04em;
+    display:flex;align-items:baseline;gap:6px;
+    line-height:1;
+  }
+  .logo .amp{
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:500;
+    font-size:38px;
+    color:var(--coral);
+    transform:translateY(4px);
+    display:inline-block;
+    transition:transform .4s cubic-bezier(.4,0,.2,1);
+  }
+  .logo:hover .amp{transform:translateY(4px) rotate(15deg) scale(1.1)}
+  .logo sup{
+    font-family:var(--mono);
+    font-size:9px;
+    color:var(--ink);opacity:0.5;
+    letter-spacing:0.2em;
+    font-weight:400;
+    margin-left:6px;
+  }
+  .nav-links{
+    display:flex;gap:32px;align-items:center;
+    font-size:14px;font-weight:500;
+    letter-spacing:-0.01em;
+  }
+  .nav-links a{position:relative;padding:4px 0;overflow:hidden}
+  .nav-links a span{display:inline-block;transition:transform .4s cubic-bezier(.76,0,.24,1)}
+  .nav-links a::before{
+    content:attr(data-text);
+    position:absolute;left:0;top:100%;
+    color:var(--coral);
+    transition:transform .4s cubic-bezier(.76,0,.24,1);
+  }
+  .nav-links a:hover span{transform:translateY(-150%)}
+  .nav-links a:hover::before{transform:translateY(-100%)}
+
+  .nav-cart{
+    display:flex;gap:14px;align-items:center;
+    font-family:var(--mono);font-size:11px;
+    letter-spacing:0.15em;text-transform:uppercase;
+  }
+  .cart-pill{
+    background:var(--ink);color:var(--cream);
+    padding:9px 16px;border-radius:99px;
+    display:inline-flex;gap:8px;align-items:center;
+    transition:background .25s, transform .25s;
+    border:1px solid var(--ink);
+  }
+  .cart-pill:hover{background:var(--coral);border-color:var(--coral);transform:scale(1.04)}
+  .cart-dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--coral);
+    animation:pulse 2s infinite;
+  }
+  .cart-pill:hover .cart-dot{background:var(--cream)}
+  @keyframes pulse{
+    0%,100%{opacity:1;transform:scale(1)}
+    50%{opacity:0.5;transform:scale(1.4)}
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    padding:64px 32px 32px;
+    position:relative;
+    min-height:88vh;
+    display:flex;flex-direction:column;justify-content:space-between;
+    overflow:hidden;
+  }
+
+  .hero-meta{
+    display:flex;gap:18px;align-items:center;
+    font-family:var(--mono);font-size:11px;
+    letter-spacing:0.22em;text-transform:uppercase;
+    color:var(--ink);opacity:0.65;
+    margin-bottom:32px;
+    overflow:hidden;
+  }
+  .hero-meta .dot{width:4px;height:4px;border-radius:50%;background:var(--coral);flex-shrink:0}
+  .hero-meta .ca-tag{
+    color:var(--coral);
+    font-weight:600;
+    opacity:1;
+  }
+
+  .hero h1{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(60px, 11vw, 180px);
+    line-height:0.88;
+    letter-spacing:-0.05em;
+    margin-bottom:0;
+    position:relative;
+    z-index:2;
+  }
+  .hero h1 .row{
+    display:flex;align-items:baseline;gap:24px;flex-wrap:wrap;
+    overflow:hidden;
+  }
+  .hero h1 .word{display:inline-block}
+  .hero h1 .word-comma{color:var(--coral)}
+  .hero h1 em{
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:400;
+    color:var(--coral);
+    letter-spacing:-0.04em;
+  }
+
+  /* the dedicated "& more." line */
+  .hero h1 .amp-row{
+    align-items:center;
+    gap:16px;
+    margin-top:8px;
+  }
+  .hero h1 .big-amp{
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:400;
+    font-size:1.6em;
+    color:var(--butter);
+    line-height:0.7;
+    display:inline-block;
+    transform:translateY(0.08em);
+    text-shadow:10px 10px 0 var(--coral);
+    animation:wobble 4s ease-in-out infinite;
+  }
+  .hero h1 .amp-more{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:1.1em;
+    letter-spacing:-0.06em;
+    background:var(--ink);
+    color:var(--cream);
+    padding:0.05em 0.25em 0.08em;
+    border-radius:0.12em;
+    line-height:0.95;
+    display:inline-block;
+    transform:translateY(-0.05em);
+  }
+
+  @keyframes wobble{
+    0%,100%{transform:translateY(0.08em) rotate(0deg)}
+    50%{transform:translateY(0.04em) rotate(-8deg)}
+  }
+
+  /* rotating word */
+  .rotator{
+    display:inline-flex;align-items:baseline;
+    height:1em;overflow:hidden;
+    color:var(--coral);
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:400;
+  }
+  .rotator-list{
+    display:flex;flex-direction:column;
+    animation:rotateWords 12s ease-in-out infinite;
+  }
+  .rotator-list span{
+    height:1em;line-height:1;
+    padding-bottom:0.15em;
+  }
+  @keyframes rotateWords{
+    0%,12%{transform:translateY(0)}
+    16%,28%{transform:translateY(-1em)}
+    32%,44%{transform:translateY(-2em)}
+    48%,60%{transform:translateY(-3em)}
+    64%,76%{transform:translateY(-4em)}
+    80%,92%{transform:translateY(-5em)}
+    96%,100%{transform:translateY(-6em)}
+  }
+
+  .hero-bottom{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:48px;align-items:end;
+    margin-top:48px;
+    padding-top:36px;border-top:1px solid var(--line);
+  }
+  .hero-sub{
+    max-width:440px;
+    font-size:16px;line-height:1.55;color:var(--ink);opacity:0.75;
+  }
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:16px 24px;
+    border:1px solid var(--ink);
+    border-radius:99px;
+    font-size:13px;font-weight:500;
+    letter-spacing:0.04em;text-transform:uppercase;
+    transition:all .35s cubic-bezier(.4,0,.2,1);
+    position:relative;overflow:hidden;
+    font-family:var(--display);
+  }
+  .btn span{position:relative;z-index:2}
+  .btn::before{
+    content:'';position:absolute;inset:0;
+    background:var(--coral);
+    transform:translateY(101%);
+    transition:transform .4s cubic-bezier(.76,0,.24,1);
+    z-index:1;
+  }
+  .btn:hover::before{transform:translateY(0)}
+  .btn:hover{color:var(--cream);border-color:var(--coral)}
+  .btn-primary{background:var(--ink);color:var(--cream)}
+  .btn-primary:hover{color:var(--cream)}
+  .btn .arrow{transition:transform .35s;display:inline-block}
+  .btn:hover .arrow{transform:translateX(6px) rotate(-45deg)}
+
+  /* hero floating ampersand decoration */
+  .float-amp{
+    position:absolute;
+    font-family:var(--serif);
+    font-style:italic;
+    color:var(--coral);
+    opacity:0.07;
+    pointer-events:none;
+    z-index:0;
+    user-select:none;
+  }
+  .float-amp.fa1{top:6%;right:-2%;font-size:160px;animation:float 8s ease-in-out infinite}
+  .float-amp.fa2{bottom:8%;right:-4%;font-size:90px;color:var(--moss);opacity:0.10;animation:float 6s ease-in-out infinite reverse}
+  @keyframes float{
+    0%,100%{transform:translateY(0) rotate(0)}
+    50%{transform:translateY(-30px) rotate(15deg)}
+  }
+
+  /* ============ MARQUEE ============ */
+  .marquee{
+    background:var(--ink);color:var(--cream);
+    overflow:hidden;
+    padding:28px 0;
+    border-top:1px solid var(--ink);
+    border-bottom:1px solid var(--ink);
+  }
+  .marquee-track{
+    display:flex;gap:56px;white-space:nowrap;
+    animation:scroll 28s linear infinite;
+    width:max-content;
+    font-family:var(--display);
+    font-weight:500;
+    font-size:64px;
+    letter-spacing:-0.04em;
+    align-items:center;
+  }
+  .marquee-track em{
+    font-family:var(--serif);
+    color:var(--coral);
+    font-style:italic;
+    font-weight:400;
+  }
+  .marquee-track .star{
+    color:var(--butter);display:inline-block;
+    animation:spin 6s linear infinite;
+    font-size:50px;font-family:var(--serif);
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .marquee.reverse .marquee-track{animation-direction:reverse;animation-duration:36s}
+
+  /* ============ SECTION ============ */
+  section{padding:96px 32px;position:relative}
+
+  .section-head{
+    display:grid;
+    grid-template-columns:1fr 1.5fr;
+    gap:48px;
+    margin-bottom:56px;
+    align-items:end;
+  }
+  .section-num{
+    font-family:var(--mono);
+    font-size:11px;letter-spacing:0.22em;text-transform:uppercase;
+    color:var(--coral);
+    margin-bottom:18px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .section-num::before{
+    content:'';width:32px;height:1px;background:var(--coral);
+  }
+  .section-title{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(44px, 6vw, 96px);
+    line-height:0.92;
+    letter-spacing:-0.045em;
+  }
+  .section-title em{
+    font-family:var(--serif);
+    font-style:italic;color:var(--coral);font-weight:400;
+  }
+  .section-desc{
+    max-width:440px;
+    font-size:16px;line-height:1.6;
+    color:var(--ink);opacity:0.7;
+  }
+
+  /* ============ COLLECTIONS ============ */
+  .collections{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+  }
+  .collection-card{
+    position:relative;
+    aspect-ratio:3/4;
+    overflow:hidden;
+    background:var(--cream-2);
+    border-radius:8px;
+  }
+  .collection-card img{
+    width:100%;height:100%;object-fit:cover;
+    transition:transform 1s cubic-bezier(.4,0,.2,1), filter .6s;
+    filter:saturate(0.85) contrast(1.05);
+  }
+  .collection-card:hover img{transform:scale(1.08);filter:saturate(1) contrast(1.1)}
+  .collection-card::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(180deg, transparent 40%, rgba(13,13,13,0.78));
+    transition:opacity .4s;
+  }
+  .collection-meta{
+    position:absolute;bottom:20px;left:20px;right:20px;
+    color:var(--cream);z-index:2;
+    display:flex;justify-content:space-between;align-items:flex-end;
+    transform:translateY(0);
+    transition:transform .4s cubic-bezier(.4,0,.2,1);
+  }
+  .collection-card:hover .collection-meta{transform:translateY(-8px)}
+  .collection-meta h3{
+    font-family:var(--display);font-weight:500;
+    font-size:26px;letter-spacing:-0.03em;line-height:1;
+  }
+  .collection-meta .count{
+    font-family:var(--mono);font-size:10px;
+    letter-spacing:0.18em;text-transform:uppercase;
+    opacity:0.85;
+  }
+  .collection-card .arrow-btn{
+    position:absolute;top:14px;right:14px;
+    width:38px;height:38px;border-radius:50%;
+    background:var(--cream);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    z-index:2;
+    transform:rotate(-45deg) scale(0);
+    transition:transform .4s cubic-bezier(.4,0,.2,1);
+  }
+  .collection-card:hover .arrow-btn{transform:rotate(-45deg) scale(1)}
+  .collection-card .badge{
+    position:absolute;top:14px;left:14px;
+    background:var(--coral);color:var(--cream);
+    font-family:var(--mono);font-size:9px;
+    letter-spacing:0.2em;text-transform:uppercase;
+    padding:6px 10px;border-radius:99px;z-index:2;
+  }
+
+  /* ============ CUSTOM EMBROIDERY ============ */
+  .custom{
+    background:var(--ink);
+    color:var(--cream);
+    padding:120px 32px;
+    position:relative;
+    overflow:hidden;
+  }
+  .custom::before{
+    content:'&';
+    position:absolute;
+    font-family:var(--serif);font-style:italic;
+    font-weight:400;
+    font-size:60vw;
+    color:rgba(255,69,33,0.06);
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    line-height:0.8;
+    pointer-events:none;
+    user-select:none;
+  }
+
+  .custom-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:80px;
+    align-items:center;
+    position:relative;z-index:2;
+  }
+  .custom-label{
+    font-family:var(--mono);font-size:11px;
+    letter-spacing:0.22em;text-transform:uppercase;
+    color:var(--butter);
+    display:inline-flex;align-items:center;gap:10px;
+    margin-bottom:24px;
+  }
+  .custom-label::before{
+    content:'';width:24px;height:1px;background:var(--butter);
+  }
+  .custom h2{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(48px, 7vw, 104px);
+    line-height:0.9;
+    letter-spacing:-0.045em;
+    margin-bottom:32px;
+  }
+  .custom h2 em{
+    font-family:var(--serif);
+    font-style:italic;color:var(--coral);font-weight:400;
+  }
+  .custom h2 .underline{
+    background-image:linear-gradient(transparent 75%, var(--coral) 75%);
+    background-size:0% 100%;
+    background-repeat:no-repeat;
+    transition:background-size 1.2s cubic-bezier(.4,0,.2,1);
+  }
+  .custom.in-view h2 .underline{background-size:100% 100%}
+
+  .custom p.lead{
+    font-size:18px;line-height:1.55;
+    color:rgba(242,237,227,0.75);
+    margin-bottom:36px;max-width:480px;
+  }
+
+  .process{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:1px;
+    background:rgba(242,237,227,0.12);
+    border:1px solid rgba(242,237,227,0.12);
+    margin-bottom:36px;
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .step{
+    background:var(--ink);
+    padding:26px 22px;
+    transition:background .3s;
+  }
+  .step:hover{background:var(--ink-2)}
+  .step-num{
+    font-family:var(--mono);font-size:10px;
+    letter-spacing:0.22em;color:var(--coral);
+    margin-bottom:14px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .step-num::after{content:'';flex:1;height:1px;background:rgba(255,69,33,0.3)}
+  .step h4{
+    font-family:var(--display);font-weight:600;
+    font-size:22px;letter-spacing:-0.025em;margin-bottom:8px;
+  }
+  .step p{
+    font-size:13.5px;line-height:1.55;
+    color:rgba(242,237,227,0.6);
+  }
+
+  /* embroidery hoop */
+  .hoop-stage{
+    position:relative;
+    aspect-ratio:1;
+    display:flex;align-items:center;justify-content:center;
+    animation:floatHoop 5s ease-in-out infinite;
+  }
+  @keyframes floatHoop{
+    0%,100%{transform:translateY(0) rotate(-2deg)}
+    50%{transform:translateY(-12px) rotate(2deg)}
+  }
+  .hoop{
+    position:absolute;inset:0;
+    border:16px solid var(--butter);
+    border-radius:50%;
+    box-shadow:
+      inset 0 0 0 2px rgba(0,0,0,0.25),
+      inset 0 6px 32px rgba(0,0,0,0.5),
+      0 40px 80px rgba(0,0,0,0.5);
+  }
+  .hoop::before{
+    content:'';
+    position:absolute;
+    top:-36px;left:50%;
+    transform:translateX(-50%);
+    width:54px;height:36px;
+    background:var(--butter);
+    border-radius:8px 8px 0 0;
+    box-shadow:inset 0 -8px 14px rgba(0,0,0,0.35);
+  }
+  .hoop-fabric{
+    position:absolute;inset:16px;
+    background:var(--cream);
+    border-radius:50%;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(13,13,13,0.04) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(90deg, rgba(13,13,13,0.04) 0 1px, transparent 1px 5px);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .hoop-design{
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(140px, 22vw, 280px);
+    color:var(--coral);
+    letter-spacing:-0.04em;
+    line-height:1;
+    transition:color .3s;
+    text-shadow:6px 6px 0 rgba(13,13,13,0.15);
+  }
+
+  .swatches{
+    display:grid;
+    grid-template-columns:repeat(8,1fr);
+    gap:8px;
+    margin-top:36px;
+  }
+  .swatch{
+    aspect-ratio:1;
+    border:1px solid rgba(242,237,227,0.25);
+    border-radius:50%;
+    transition:transform .25s, box-shadow .25s;
+  }
+  .swatch:hover{transform:scale(1.15)}
+  .swatch.active{
+    box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--cream);
+    transform:scale(1.1);
+  }
+
+  /* ============ FEATURED PRODUCTS ============ */
+  .products{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:32px 20px;
+  }
+  .product{position:relative;perspective:1000px}
+  .product-inner{
+    transition:transform .5s cubic-bezier(.4,0,.2,1);
+    transform-style:preserve-3d;
+  }
+  .product-img{
+    aspect-ratio:4/5;
+    background:var(--cream-2);
+    overflow:hidden;
+    margin-bottom:14px;
+    position:relative;
+    border-radius:8px;
+  }
+  .product-img img{
+    width:100%;height:100%;object-fit:cover;
+    transition:transform .8s cubic-bezier(.4,0,.2,1);
+  }
+  .product:hover .product-img img{transform:scale(1.06)}
+  .product-img .quick{
+    position:absolute;
+    bottom:14px;left:14px;right:14px;
+    background:var(--ink);color:var(--cream);
+    font-family:var(--mono);font-size:10px;
+    letter-spacing:0.18em;text-transform:uppercase;
+    padding:13px;text-align:center;
+    border-radius:99px;
+    transform:translateY(calc(100% + 14px));
+    transition:transform .4s cubic-bezier(.4,0,.2,1);
+  }
+  .product:hover .quick{transform:translateY(0)}
+  .product-info{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    gap:12px;
+  }
+  .product-name{
+    font-family:var(--display);font-weight:500;
+    font-size:17px;letter-spacing:-0.02em;line-height:1.15;
+  }
+  .product-cat{
+    font-family:var(--mono);font-size:10px;
+    letter-spacing:0.16em;text-transform:uppercase;
+    color:var(--ink);opacity:0.55;margin-top:5px;
+  }
+  .product-price{
+    font-family:var(--display);font-weight:600;
+    font-size:17px;letter-spacing:-0.02em;
+    white-space:nowrap;
+  }
+  .product-tag{
+    position:absolute;top:12px;left:12px;
+    background:var(--cream);color:var(--ink);
+    font-family:var(--mono);font-size:9px;
+    letter-spacing:0.22em;text-transform:uppercase;
+    padding:6px 10px;border-radius:99px;
+    z-index:2;
+  }
+  .product-tag.embroidered{background:var(--coral);color:var(--cream)}
+  .product-tag.new{background:var(--butter);color:var(--ink)}
+
+  /* ============ STATS ============ */
+  .stats-band{
+    background:var(--cream-2);
+    padding:80px 32px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .stats-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:24px;
+  }
+  .stat{
+    text-align:center;
+    padding:24px 16px;
+    border-right:1px solid var(--line);
+  }
+  .stat:last-child{border-right:none}
+  .stat-num{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(56px,7vw,104px);
+    letter-spacing:-0.05em;line-height:0.9;
+    color:var(--ink);
+  }
+  .stat-num em{
+    font-family:var(--serif);
+    font-style:italic;color:var(--coral);font-weight:400;
+  }
+  .stat-num .plus{color:var(--coral);font-family:var(--serif);font-style:italic}
+  .stat-label{
+    font-family:var(--mono);font-size:11px;
+    letter-spacing:0.22em;text-transform:uppercase;
+    color:var(--ink);opacity:0.6;margin-top:14px;
+  }
+
+  /* ============ STORY / ATELIER ============ */
+  .atelier{padding:120px 32px}
+  .atelier-grid{
+    display:grid;
+    grid-template-columns:1fr 1.3fr;
+    gap:80px;
+    align-items:center;
+  }
+  .atelier-img-wrap{
+    position:relative;
+    aspect-ratio:3/4;
+  }
+  .atelier-img{
+    position:absolute;inset:0;
+    overflow:hidden;border-radius:12px;
+    box-shadow:0 30px 80px rgba(13,13,13,0.2);
+  }
+  .atelier-img img{width:100%;height:100%;object-fit:cover}
+  .atelier-img-wrap::before{
+    content:'';position:absolute;
+    top:-20px;left:-20px;right:20px;bottom:20px;
+    border:1px solid var(--coral);
+    border-radius:12px;
+    z-index:-1;
+  }
+  .atelier-content h2{
+    font-family:var(--display);font-weight:500;
+    font-size:clamp(44px,5.5vw,84px);
+    line-height:0.95;letter-spacing:-0.04em;
+    margin-bottom:32px;
+  }
+  .atelier-content h2 em{font-family:var(--serif);font-style:italic;color:var(--coral);font-weight:400}
+  .atelier-content p{
+    font-size:16px;line-height:1.7;
+    color:var(--ink);opacity:0.75;
+    margin-bottom:18px;max-width:540px;
+  }
+  .atelier-content p:first-of-type::first-letter{
+    font-family:var(--serif);font-style:italic;font-size:74px;font-weight:500;
+    float:left;line-height:0.85;padding:8px 12px 0 0;color:var(--coral);
+  }
+
+  /* ============ JOURNAL ============ */
+  .journal{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:28px;
+  }
+  .article{
+    border-radius:12px;overflow:hidden;
+    background:var(--cream-2);
+    transition:transform .5s cubic-bezier(.4,0,.2,1);
+  }
+  .article:hover{transform:translateY(-8px)}
+  .article-img{
+    aspect-ratio:5/4;overflow:hidden;
+  }
+  .article-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+  .article:hover .article-img img{transform:scale(1.06)}
+  .article-content{padding:24px}
+  .article-meta{
+    display:flex;gap:12px;align-items:center;
+    font-family:var(--mono);font-size:10px;
+    letter-spacing:0.18em;text-transform:uppercase;
+    color:var(--ink);opacity:0.6;margin-bottom:12px;
+  }
+  .article-meta b{color:var(--coral);font-weight:400;opacity:1}
+  .article h3{
+    font-family:var(--display);font-weight:500;
+    font-size:22px;letter-spacing:-0.025em;line-height:1.2;
+    margin-bottom:8px;
+  }
+  .article p{font-size:14px;color:var(--ink);opacity:0.7;line-height:1.55}
+
+  /* ============ NEWSLETTER ============ */
+  .newsletter{
+    background:var(--coral);color:var(--cream);
+    padding:120px 32px;text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .newsletter::before{
+    content:'&';position:absolute;
+    font-family:var(--serif);font-style:italic;
+    font-size:80vh;color:rgba(13,13,13,0.08);
+    top:50%;left:50%;transform:translate(-50%,-50%);
+    line-height:0.7;pointer-events:none;
+  }
+  .newsletter-label{
+    font-family:var(--mono);font-size:11px;
+    letter-spacing:0.22em;text-transform:uppercase;
+    margin-bottom:18px;position:relative;
+  }
+  .newsletter h2{
+    font-family:var(--display);font-weight:500;
+    font-size:clamp(44px,6vw,88px);
+    line-height:0.92;letter-spacing:-0.04em;
+    margin-bottom:18px;max-width:780px;
+    margin-left:auto;margin-right:auto;position:relative;
+  }
+  .newsletter h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--butter)}
+  .newsletter p{
+    font-size:16px;color:rgba(242,237,227,0.85);
+    max-width:480px;margin:0 auto 36px;position:relative;
+  }
+  .signup{
+    max-width:480px;margin:0 auto;
+    display:flex;gap:0;
+    background:var(--cream);border-radius:99px;
+    padding:6px;position:relative;
+  }
+  .signup input{
+    flex:1;background:transparent;border:none;color:var(--ink);
+    font-family:var(--display);font-size:15px;
+    padding:14px 24px;outline:none;
+  }
+  .signup input::placeholder{color:rgba(13,13,13,0.4)}
+  .signup button{
+    background:var(--ink);color:var(--cream);
+    font-family:var(--mono);font-size:11px;
+    letter-spacing:0.22em;text-transform:uppercase;
+    padding:14px 24px;border-radius:99px;
+    transition:background .3s;
+  }
+  .signup button:hover{background:var(--ink-2)}
+
+  /* ============ FOOTER ============ */
+  footer{
+    background:var(--ink);color:var(--cream);
+    padding:80px 32px 32px;
+    position:relative;overflow:hidden;
+  }
+  .footer-grid{
+    display:grid;
+    grid-template-columns:1.5fr 1fr 1fr 1fr;
+    gap:48px;
+    padding-bottom:48px;
+    border-bottom:1px solid rgba(242,237,227,0.12);
+    margin-bottom:32px;
+  }
+  .footer-brand .logo{color:var(--cream);margin-bottom:18px}
+  .footer-brand p{
+    font-size:14px;line-height:1.6;
+    color:rgba(242,237,227,0.6);max-width:340px;margin-bottom:24px;
+  }
+  .footer-col h5{
+    font-family:var(--mono);font-size:11px;
+    letter-spacing:0.22em;text-transform:uppercase;
+    color:var(--butter);margin-bottom:18px;font-weight:500;
+  }
+  .footer-col a{
+    display:block;font-size:14px;color:rgba(242,237,227,0.7);
+    padding:5px 0;transition:color .25s, padding-left .25s;
+  }
+  .footer-col a:hover{color:var(--coral);padding-left:8px}
+
+  .big-logo{
+    font-family:var(--display);font-weight:500;
+    font-size:clamp(120px, 28vw, 380px);
+    line-height:0.85;letter-spacing:-0.06em;
+    text-align:center;color:var(--cream);
+    margin:48px 0 24px;padding:0 16px;
+    overflow:hidden;
+    display:flex;align-items:center;justify-content:center;gap:0;
+    position:relative;
+  }
+  .big-logo .amp-big{
+    font-family:var(--serif);font-style:italic;
+    font-weight:400;color:var(--coral);
+    font-size:1.5em;line-height:0.75;
+    margin-right:0.05em;
+    transform:translateY(0.05em);
+    animation:wobble 4s ease-in-out infinite;
+  }
+
+  .footer-bot{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:var(--mono);font-size:10px;
+    letter-spacing:0.2em;text-transform:uppercase;
+    color:rgba(242,237,227,0.45);
+    flex-wrap:wrap;gap:16px;
+  }
+  .socials{display:flex;gap:18px}
+  .socials a:hover{color:var(--coral)}
+
+  /* ============ REVEAL ANIMATIONS ============ */
+  .reveal{
+    opacity:0;transform:translateY(40px);
+    transition:opacity 1s cubic-bezier(.2,.8,.2,1), transform 1s cubic-bezier(.2,.8,.2,1);
+  }
+  .reveal.in{opacity:1;transform:none}
+
+  .word-stagger .word{
+    display:inline-block;
+    opacity:0;transform:translateY(80%);
+    transition:opacity .8s cubic-bezier(.4,0,.2,1), transform .8s cubic-bezier(.4,0,.2,1);
+  }
+  .word-stagger.in .word{opacity:1;transform:none}
+  .word-stagger.in .word:nth-child(1){transition-delay:.05s}
+  .word-stagger.in .word:nth-child(2){transition-delay:.15s}
+  .word-stagger.in .word:nth-child(3){transition-delay:.25s}
+  .word-stagger.in .word:nth-child(4){transition-delay:.35s}
+  .word-stagger.in .word:nth-child(5){transition-delay:.45s}
+  .word-stagger.in .word:nth-child(6){transition-delay:.55s}
+
+  /* ============ MOBILE ============ */
+  @media (max-width: 900px){
+    nav{padding:14px 16px}
+    .nav-links, .nav-cart a:not(.cart-pill){display:none}
+    section{padding:64px 18px}
+    .hero{padding:36px 18px;min-height:auto}
+    .hero h1{font-size:clamp(56px, 16vw, 96px)}
+    .hero h1 .row{gap:10px}
+    .hero h1 .amp-row{gap:12px;margin-top:12px}
+    .hero h1 .big-amp{font-size:1.4em}
+    .hero h1 .amp-more{font-size:1em}
+    .float-amp{display:none}
+    .hero-bottom{grid-template-columns:1fr;gap:24px;text-align:left}
+    .hero-cta{justify-content:flex-start}
+    .hero-meta{flex-wrap:wrap;gap:10px;margin-bottom:24px}
+    .marquee-track{font-size:42px;gap:36px}
+    .marquee-track .star{font-size:32px}
+    .section-head{grid-template-columns:1fr;gap:18px;margin-bottom:32px}
+    .collections{grid-template-columns:1fr 1fr;gap:10px}
+    .custom{padding:72px 18px}
+    .custom-grid{grid-template-columns:1fr;gap:48px}
+    .process{grid-template-columns:1fr}
+    .products{grid-template-columns:1fr 1fr;gap:24px 12px}
+    .stats-band{padding:48px 18px}
+    .stats-grid{grid-template-columns:1fr 1fr;gap:0}
+    .stat{border-right:none;border-bottom:1px solid var(--line);padding:24px 8px}
+    .stat:nth-child(2){border-right:none}
+    .stat:nth-child(odd){border-right:1px solid var(--line)}
+    .stat:nth-last-child(-n+2){border-bottom:none}
+    .atelier{padding:64px 18px}
+    .atelier-grid{grid-template-columns:1fr;gap:48px}
+    .journal{grid-template-columns:1fr;gap:18px}
+    .newsletter{padding:72px 18px}
+    .signup input{padding:12px 16px;font-size:14px}
+    .signup button{padding:12px 16px;font-size:10px}
+    .footer-grid{grid-template-columns:1fr 1fr;gap:32px}
+    .footer-bot{justify-content:flex-start;font-size:9px}
+    .ticker{font-size:10px}
+    .swatches{grid-template-columns:repeat(8,1fr)}
+    .loader{font-size:140px}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div class="loader" id="loader"><span>&amp;</span></div>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>FREE SHIPPING OVER $120 <i>✦</i> CUSTOM EMBROIDERY FROM $14 <i>✦</i> SS26 NOW LIVE <i>✦</i> NO ORDER MINIMUMS, EVER <i>✦</i> MADE IN BROOKLYN <i>✦</i></span>
+    <span>FREE SHIPPING OVER $120 <i>✦</i> CUSTOM EMBROIDERY FROM $14 <i>✦</i> SS26 NOW LIVE <i>✦</i> NO ORDER MINIMUMS, EVER <i>✦</i> MADE IN BROOKLYN <i>✦</i></span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo"><span class="amp">&amp;</span> more <sup>CALIFORNIA · EST 2014</sup></a>
+  <div class="nav-links">
+    <a href="#shop" data-text="Shop"><span>Shop</span></a>
+    <a href="#custom" data-text="Custom"><span>Custom</span></a>
+    <a href="#atelier" data-text="Atelier"><span>Atelier</span></a>
+    <a href="#journal" data-text="Journal"><span>Journal</span></a>
+    <a href="#contact" data-text="Contact"><span>Contact</span></a>
+  </div>
+  <div class="nav-cart">
+    <a href="#">Search</a>
+    <a href="#">Account</a>
+    <a href="#" class="cart-pill"><span class="cart-dot"></span> Bag · 2</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="float-amp fa1">&amp;</div>
+  <div class="float-amp fa2">&amp;</div>
+
+  <div>
+    <div class="hero-meta reveal">
+      <span class="ca-tag">★ California</span><span class="dot"></span>
+      <span>Issue 014 / SS 2026</span><span class="dot"></span>
+      <span>Embroidery · DTG · Print</span>
+    </div>
+    <h1>
+      <div class="row word-stagger" id="heroLine1">
+        <span class="word">Threads,</span>
+        <span class="word">prints,</span>
+      </div>
+      <div class="row word-stagger" id="heroLine2">
+        <span class="word">
+          <span class="rotator">
+            <span class="rotator-list">
+              <span><em>monograms</em></span>
+              <span><em>DTG art</em></span>
+              <span><em>tote bags</em></span>
+              <span><em>caps</em></span>
+              <span><em>tees</em></span>
+              <span><em>hoodies</em></span>
+              <span><em>jackets</em></span>
+              <span><em>monograms</em></span>
+            </span>
+          </span><span class="word-comma">,</span>
+        </span>
+      </div>
+      <div class="row word-stagger amp-row" id="heroLine3">
+        <span class="word"><span class="big-amp">&amp;</span></span>
+        <span class="word amp-more">more.</span>
+      </div>
+    </h1>
+  </div>
+
+  <div class="hero-bottom">
+    <p class="hero-sub reveal"><strong>&amp; more</strong> is a California apparel house — design, embroidery, screen print, DTG <span style="font-family:var(--serif);font-style:italic;color:var(--coral)">&amp;</span> more, all under one roof in Los Angeles. Single pieces or runs of 5,000. Made by hand, shipped in seven days.</p>
+    <div class="hero-cta reveal">
+      <a href="#shop" class="btn btn-primary"><span>Shop the Drop</span> <span class="arrow">→</span></a>
+      <a href="#custom" class="btn"><span>Start a Custom Piece</span> <span class="arrow">→</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>Ready-to-Wear</span><span class="star">✦</span>
+    <span><em>Custom Embroidery</em></span><span class="star">✦</span>
+    <span>Screen Print</span><span class="star">✦</span>
+    <span><em>Block Print</em></span><span class="star">✦</span>
+    <span>Made in House</span><span class="star">✦</span>
+    <span>Ready-to-Wear</span><span class="star">✦</span>
+    <span><em>Custom Embroidery</em></span><span class="star">✦</span>
+    <span>Screen Print</span><span class="star">✦</span>
+    <span><em>Block Print</em></span><span class="star">✦</span>
+    <span>Made in House</span><span class="star">✦</span>
+  </div>
+</div>
+
+<!-- COLLECTIONS -->
+<section id="shop">
+  <div class="section-head">
+    <div>
+      <div class="section-num reveal">01 / Collections</div>
+      <h2 class="section-title reveal">Shop by<br><em>category.</em></h2>
+    </div>
+    <p class="section-desc reveal">Four edits, refreshed every season. Every piece is designed to be worn, washed, and lived in — and almost all of them can be personalised in the Custom Studio at checkout.</p>
+  </div>
+
+  <div class="collections">
+    <a href="#" class="collection-card reveal">
+      <span class="badge">New</span>
+      <span class="arrow-btn">→</span>
+      <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=600&q=80" alt="Tops" onerror="this.style.display='none'">
+      <div class="collection-meta">
+        <h3>Tops &amp;<br>Tees</h3>
+        <span class="count">42 pcs</span>
+      </div>
+    </a>
+    <a href="#" class="collection-card reveal">
+      <span class="arrow-btn">→</span>
+      <img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=600&q=80" alt="Outerwear" onerror="this.style.display='none'">
+      <div class="collection-meta">
+        <h3>Outerwear</h3>
+        <span class="count">18 pcs</span>
+      </div>
+    </a>
+    <a href="#" class="collection-card reveal">
+      <span class="badge">SS26</span>
+      <span class="arrow-btn">→</span>
+      <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&q=80" alt="Bottoms" onerror="this.style.display='none'">
+      <div class="collection-meta">
+        <h3>Trousers<br>&amp; Denim</h3>
+        <span class="count">26 pcs</span>
+      </div>
+    </a>
+    <a href="#" class="collection-card reveal">
+      <span class="arrow-btn">→</span>
+      <img src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&q=80" alt="Accessories" onerror="this.style.display='none'">
+      <div class="collection-meta">
+        <h3>Caps, Bags<br>&amp; More</h3>
+        <span class="count">31 pcs</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- CUSTOM EMBROIDERY -->
+<section id="custom" class="custom">
+  <div class="custom-grid">
+    <div>
+      <div class="custom-label reveal">02 / Custom Studio</div>
+      <h2 class="reveal">Your <em>name</em>.<br>Your mark.<br><span class="underline">Your story</span> — stitched.</h2>
+      <p class="lead reveal">Bring us a sketch, a logo, a single word — we'll digitise it, match the threads, and embroider or print it on any piece (or your own garment). Single pieces or runs of 500. No minimums, ever.</p>
+
+      <div class="process reveal">
+        <div class="step">
+          <div class="step-num">Step 01</div>
+          <h4>Pick a base</h4>
+          <p>Choose from our catalogue or send in your own garment.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 02</div>
+          <h4>Send your art</h4>
+          <p>Upload artwork, type text, or sketch on our live canvas.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 03</div>
+          <h4>Approve a proof</h4>
+          <p>We render a digital mock — you greenlight it within 24h.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 04</div>
+          <h4>We make &amp; ship</h4>
+          <p>Stitched in Brooklyn, dispatched within 7 working days.</p>
+        </div>
+      </div>
+
+      <a href="#" class="btn" style="background:var(--coral);color:var(--cream);border-color:var(--coral)">
+        <span>Start Designing</span> <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <div class="reveal">
+      <div class="hoop-stage">
+        <div class="hoop">
+          <div class="hoop-fabric">
+            <div class="hoop-design" id="hoopGlyph">&amp;</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:48px;text-align:center">
+        <div style="font-family:var(--mono);font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:var(--butter);margin-bottom:16px">
+          — 24 thread colours, hand-matched —
+        </div>
+        <div class="swatches">
+          <div class="swatch active" style="background:#FF4521" data-color="#FF4521"></div>
+          <div class="swatch" style="background:#0D0D0D" data-color="#0D0D0D"></div>
+          <div class="swatch" style="background:#F2EDE3" data-color="#F2EDE3"></div>
+          <div class="swatch" style="background:#F4D03F" data-color="#F4D03F"></div>
+          <div class="swatch" style="background:#3E5A3A" data-color="#3E5A3A"></div>
+          <div class="swatch" style="background:#3A4A6B" data-color="#3A4A6B"></div>
+          <div class="swatch" style="background:#7A1F2B" data-color="#7A1F2B"></div>
+          <div class="swatch" style="background:#D4A5A5" data-color="#D4A5A5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVERSE MARQUEE -->
+<div class="marquee reverse">
+  <div class="marquee-track">
+    <span><em>No minimums</em></span><span class="star">✦</span>
+    <span>Hand stitched</span><span class="star">✦</span>
+    <span><em>7-day turnaround</em></span><span class="star">✦</span>
+    <span>Brooklyn made</span><span class="star">✦</span>
+    <span><em>No minimums</em></span><span class="star">✦</span>
+    <span>Hand stitched</span><span class="star">✦</span>
+    <span><em>7-day turnaround</em></span><span class="star">✦</span>
+    <span>Brooklyn made</span><span class="star">✦</span>
+  </div>
+</div>
+
+<!-- FEATURED PRODUCTS -->
+<section>
+  <div class="section-head">
+    <div>
+      <div class="section-num reveal">03 / This week</div>
+      <h2 class="section-title reveal">Picked from<br>the <em>floor.</em></h2>
+    </div>
+    <p class="section-desc reveal">A small rotation of pieces our team is wearing this week — most embroiderable on the spot. Tap any piece to see threadwork options.</p>
+  </div>
+
+  <div class="products" id="productsGrid" aria-busy="true"></div>
+
+  <div style="text-align:center;margin-top:56px">
+    <a href="#" class="btn"><span>View All 117 Pieces</span> <span class="arrow">→</span></a>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-band">
+  <div class="stats-grid">
+    <div class="stat reveal">
+      <div class="stat-num"><span class="counter" data-target="12">0</span><em>yrs</em></div>
+      <div class="stat-label">In the trade</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num"><span class="counter" data-target="40">0</span>k<span class="plus">+</span></div>
+      <div class="stat-label">Pieces stitched</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num"><span class="counter" data-target="24">0</span></div>
+      <div class="stat-label">Thread colours</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num"><em>0</em></div>
+      <div class="stat-label">Order minimum</div>
+    </div>
+  </div>
+</section>
+
+<!-- ATELIER STORY -->
+<section id="atelier" class="atelier">
+  <div class="atelier-grid">
+    <div class="atelier-img-wrap reveal">
+      <div class="atelier-img">
+        <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=700&q=80" alt="Inside the atelier" onerror="this.parentElement.style.background='linear-gradient(135deg,#FF4521 20%,#0D0D0D 100%)'">
+      </div>
+    </div>
+    <div class="atelier-content">
+      <div class="section-num reveal">04 / The atelier</div>
+      <h2 class="reveal">Made by hand,<br><em>not by accident.</em></h2>
+      <p class="reveal">We started <strong>&amp; more</strong> in a one-room studio in Brooklyn with two industrial machines and a wall of thread spools. Twelve years later we've kept the wall and added six more machines — but every garment still passes through human hands before it reaches yours.</p>
+      <p class="reveal">We design what we'd wear: weighty cotton, honest construction, no logos unless you ask for one. And when you do ask, we'll embroider it ourselves — never outsourced.</p>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNAL -->
+<section id="journal">
+  <div class="section-head">
+    <div>
+      <div class="section-num reveal">05 / Journal</div>
+      <h2 class="section-title reveal">Notes from<br>the <em>studio.</em></h2>
+    </div>
+    <p class="section-desc reveal">Process, fabric, and the people who wear what we make. Updated every other Friday.</p>
+  </div>
+
+  <div class="journal">
+    <article class="article reveal">
+      <div class="article-img">
+        <img src="https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=80" alt="Embroidery essay" onerror="this.parentElement.style.background='linear-gradient(135deg,#F4D03F 0%,#FF4521 100%)'">
+      </div>
+      <div class="article-content">
+        <div class="article-meta"><b>Craft</b><span>·</span><span>6 min read</span></div>
+        <h3>Why we still digitise every embroidery file by hand.</h3>
+        <p>The case against AI-generated stitch files, and what gets lost when a machine guesses your typography.</p>
+      </div>
+    </article>
+
+    <article class="article reveal">
+      <div class="article-img">
+        <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=600&q=80" alt="Denim essay" onerror="this.parentElement.style.background='linear-gradient(135deg,#3A4A6B 0%,#0D0D0D 100%)'">
+      </div>
+      <div class="article-content">
+        <div class="article-meta"><b>Fabric</b><span>·</span><span>4 min read</span></div>
+        <h3>Selvedge denim, explained without the jargon.</h3>
+        <p>What makes our SS26 indigo trousers heavier than your last pair — and why your knees will thank us.</p>
+      </div>
+    </article>
+
+    <article class="article reveal">
+      <div class="article-img">
+        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=600&q=80" alt="Wedding feature" onerror="this.parentElement.style.background='linear-gradient(135deg,#3E5A3A 0%,#0D0D0D 100%)'">
+      </div>
+      <div class="article-content">
+        <div class="article-meta"><b>Custom</b><span>·</span><span>3 min read</span></div>
+        <h3>200 monogrammed shirts for one Sicilian wedding.</h3>
+        <p>How we shipped a custom run from Brooklyn to Taormina in 14 days — and what we learned about scale.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div class="newsletter-label">— The &amp; more Letter —</div>
+  <h2>New drops, <em>quiet sales,</em><br>and the occasional studio essay.</h2>
+  <p>One email a fortnight. No filler, no resends, unsubscribe in one click.</p>
+  <form class="signup" onsubmit="event.preventDefault();this.querySelector('button').textContent='✓ Welcome'">
+    <input type="email" placeholder="your@email.com" required>
+    <button type="submit">Subscribe →</button>
+  </form>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo"><span class="amp">&amp;</span> more <sup style="color:var(--butter);opacity:1">CALIFORNIA · EST 2014</sup></div>
+      <p>A California apparel company. Designed, cut, embroidered, printed (DTG, screen &amp; more) and shipped from our Los Angeles studio.</p>
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--butter)">
+        Studio open Tue–Sat / 11–7 PST
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Shop</h5>
+      <a href="#">All garments</a>
+      <a href="#">New arrivals</a>
+      <a href="#">Best sellers</a>
+      <a href="#">Sale rack</a>
+      <a href="#">Gift cards</a>
+    </div>
+    <div class="footer-col">
+      <h5>Services <span class="amp">&amp;</span> more</h5>
+      <a href="#">Embroidery</a>
+      <a href="#">DTG print</a>
+      <a href="#">Screen print</a>
+      <a href="#">Heat transfer</a>
+      <a href="#">Bulk <span class="amp">&amp;</span> teams</a>
+      <a href="#">Private label</a>
+    </div>
+    <div class="footer-col">
+      <h5>Studio</h5>
+      <a href="#">Our story</a>
+      <a href="#">Sustainability</a>
+      <a href="#">Stockists</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+    </div>
+  </div>
+
+  <div class="big-logo">
+    <span class="amp-big">&amp;</span><span>more</span>
+  </div>
+
+  <div class="footer-bot">
+    <span>© &amp; more apparel co. 2026</span>
+    <div class="socials">
+      <a href="#">Instagram</a>
+      <a href="#">Pinterest</a>
+      <a href="#">TikTok</a>
+      <a href="#">Substack</a>
+    </div>
+    <span>★ Made in Los Angeles, CA</span>
+  </div>
+</footer>
+
+<script>
+  // ============ LOADER ============
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('gone');
+    }, 1200);
+  });
+
+  // ============ CUSTOM CURSOR ============
+  const cursor = document.getElementById('cursor');
+  let mouseX = 0, mouseY = 0;
+  let cursorX = 0, cursorY = 0;
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX; mouseY = e.clientY;
+  });
+  function animateCursor(){
+    cursorX += (mouseX - cursorX) * 0.18;
+    cursorY += (mouseY - cursorY) * 0.18;
+    cursor.style.left = cursorX + 'px';
+    cursor.style.top = cursorY + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+  document.querySelectorAll('a, button, .product, .collection-card, .swatch').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+  });
+
+  // ============ SCROLL REVEAL ============
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        if (e.target.classList.contains('custom')) e.target.classList.add('in-view');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal, .word-stagger, .custom').forEach(el => io.observe(el));
+
+  // ============ PRODUCTS (dynamic, editable via /admin) ============
+  (async function loadProducts(){
+    const grid = document.getElementById('productsGrid');
+    if (!grid) return;
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const tagClass = (t) => {
+      if (t === 'Embroiderable') return 'embroidered';
+      if (t === 'New') return 'new';
+      return '';
+    };
+    try {
+      const res = await fetch('/api/products', { headers: { 'accept': 'application/json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const items = (data.products || []).filter(p => p.available !== false);
+      grid.innerHTML = items.map(p => `
+        <div class="product reveal">
+          <div class="product-inner">
+            <div class="product-img">
+              ${p.tag ? `<span class="product-tag ${tagClass(p.tag)}">${esc(p.tag)}</span>` : ''}
+              ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">` : ''}
+              <div class="quick">+ Quick Add</div>
+            </div>
+            <div class="product-info">
+              <div>
+                <div class="product-name">${esc(p.name)}</div>
+                <div class="product-cat">${esc(p.category)}</div>
+              </div>
+              <div class="product-price">${esc(p.price)}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      grid.removeAttribute('aria-busy');
+
+      // re-run the augmentations that originally targeted the static cards
+      grid.querySelectorAll('.reveal').forEach(el => io.observe(el));
+      grid.querySelectorAll('.product').forEach(p => {
+        p.addEventListener('mouseenter', () => cursor && cursor.classList.add('expand'));
+        p.addEventListener('mouseleave', () => cursor && cursor.classList.remove('expand'));
+        const inner = p.querySelector('.product-inner');
+        p.addEventListener('mousemove', (e) => {
+          const r = p.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          inner.style.transform = `rotateY(${x*8}deg) rotateX(${-y*8}deg) translateZ(0)`;
+        });
+        p.addEventListener('mouseleave', () => { inner.style.transform = 'rotateY(0) rotateX(0)'; });
+      });
+    } catch (err) {
+      console.error('Failed to load products', err);
+      grid.removeAttribute('aria-busy');
+    }
+  })();
+
+  // trigger hero word stagger immediately after load
+  setTimeout(() => {
+    document.querySelectorAll('#heroLine1, #heroLine2, #heroLine3').forEach(el => el.classList.add('in'));
+  }, 1300);
+
+  // ============ COUNTER ============
+  const counterIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target;
+        const target = parseInt(el.dataset.target);
+        let n = 0;
+        const step = Math.max(1, Math.floor(target/40));
+        const tick = setInterval(() => {
+          n += step;
+          if (n >= target){ n = target; clearInterval(tick); }
+          el.textContent = n;
+        }, 40);
+        counterIO.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.counter').forEach(el => counterIO.observe(el));
+
+  // ============ SWATCH PICKER ============
+  const hoopGlyph = document.getElementById('hoopGlyph');
+  document.querySelectorAll('.swatch').forEach(s => {
+    s.addEventListener('click', () => {
+      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
+      s.classList.add('active');
+      hoopGlyph.style.color = s.dataset.color;
+    });
+  });
+
+  // ============ 3D TILT ON PRODUCTS ============
+  document.querySelectorAll('.product').forEach(p => {
+    const inner = p.querySelector('.product-inner');
+    p.addEventListener('mousemove', (e) => {
+      const r = p.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      inner.style.transform = `rotateY(${x*8}deg) rotateX(${-y*8}deg) translateZ(0)`;
+    });
+    p.addEventListener('mouseleave', () => {
+      inner.style.transform = 'rotateY(0) rotateX(0)';
+    });
+  });
+
+  // ============ PARALLAX FLOATING AMPS ============
+  document.addEventListener('mousemove', (e) => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 30;
+    const y = (e.clientY / window.innerHeight - 0.5) * 30;
+    document.querySelectorAll('.float-amp').forEach((el, i) => {
+      const m = i === 0 ? 1 : -1.5;
+      el.style.transform = `translate(${x*m}px, ${y*m}px)`;
+    });
+  });
+</script>
+
+<!-- ============================================================ -->
+<!-- TECH VIBE LAYER — purely additive, opt-in via sound toggle   -->
+<!-- ============================================================ -->
+<style>
+  /* neon palette layered on top of existing */
+  :root{
+    --neon-cyan:#00FFFF;
+    --neon-magenta:#FF00DC;
+    --neon-lime:#C6FF3D;
+  }
+
+  /* subtle cyber grid overlay (always on, very faint) */
+  .tech-grid{
+    position:fixed;inset:0;
+    background-image:
+      linear-gradient(rgba(255,69,33,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,69,33,0.04) 1px, transparent 1px);
+    background-size:60px 60px;
+    pointer-events:none;
+    z-index:1;
+    mix-blend-mode:multiply;
+  }
+
+  /* scanlines overlay (always on, very subtle) */
+  .scanlines{
+    position:fixed;inset:0;pointer-events:none;z-index:2;
+    background:repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.025) 0px,
+      rgba(0,0,0,0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode:multiply;
+  }
+
+  /* beat flash — only active when audio is on */
+  .beat-flash{
+    position:fixed;inset:0;pointer-events:none;z-index:3;
+    background:radial-gradient(circle at 50% 50%, rgba(255,69,33,0) 0%, rgba(255,69,33,0) 100%);
+    transition:background .08s ease-out;
+  }
+  body.audio-on.beat .beat-flash{
+    background:radial-gradient(circle at 50% 50%, rgba(255,69,33,0.08) 0%, rgba(0,255,255,0.04) 60%, transparent 100%);
+  }
+  body.audio-on.beat-bass .beat-flash{
+    background:radial-gradient(circle at 50% 50%, rgba(0,255,255,0.06) 0%, rgba(255,0,220,0.03) 60%, transparent 100%);
+  }
+
+  /* tech mode neon enhancements (only when audio is on) */
+  body.audio-on{transition:filter .3s}
+  body.audio-on .hero h1 em,
+  body.audio-on .section-title em,
+  body.audio-on .custom h2 em{
+    text-shadow:
+      0 0 20px rgba(255,69,33,0.6),
+      0 0 40px rgba(255,69,33,0.3);
+    transition:text-shadow .15s;
+  }
+  body.audio-on.beat .hero h1 em,
+  body.audio-on.beat .section-title em,
+  body.audio-on.beat .custom h2 em{
+    text-shadow:
+      0 0 30px rgba(255,69,33,1),
+      0 0 60px rgba(255,69,33,0.6),
+      0 0 90px rgba(255,69,33,0.3);
+  }
+
+  body.audio-on .hero h1 .big-amp{
+    text-shadow:10px 10px 0 var(--coral), 0 0 60px rgba(244,208,63,0.6);
+  }
+  body.audio-on.beat .hero h1 .big-amp{
+    text-shadow:10px 10px 0 var(--coral), 0 0 100px rgba(244,208,63,1), 0 0 160px rgba(0,255,255,0.4);
+  }
+
+  body.audio-on .hoop-design{
+    text-shadow:6px 6px 0 rgba(13,13,13,0.15), 0 0 40px rgba(255,69,33,0.5);
+  }
+  body.audio-on.beat-kick .hoop{
+    box-shadow:
+      inset 0 0 0 2px rgba(0,0,0,0.25),
+      inset 0 6px 32px rgba(0,0,0,0.5),
+      0 40px 80px rgba(0,0,0,0.5),
+      0 0 80px rgba(255,69,33,0.6);
+  }
+
+  body.audio-on .logo .amp{
+    animation:glitchLogo 4s infinite steps(1);
+  }
+  @keyframes glitchLogo{
+    0%,90%,100%{transform:translateY(2px) translate(0,0);text-shadow:none;color:var(--coral)}
+    91%{transform:translateY(2px) translate(-2px,1px);text-shadow:2px 0 var(--neon-cyan), -2px 0 var(--neon-magenta);color:var(--coral)}
+    92%{transform:translateY(2px) translate(2px,-1px);text-shadow:-2px 0 var(--neon-cyan), 2px 0 var(--neon-magenta);color:var(--coral)}
+    93%{transform:translateY(2px) translate(-1px,1px);text-shadow:none;color:var(--neon-magenta)}
+    94%{transform:translateY(2px) translate(0,0);color:var(--coral)}
+  }
+
+  /* periodic full-page hue shift on bass beats */
+  body.audio-on.beat-bass{
+    filter:hue-rotate(-8deg) saturate(1.15);
+  }
+
+  /* ==== SOUND TOGGLE BUTTON ==== */
+  .sound-toggle{
+    position:fixed;
+    bottom:24px;right:24px;
+    z-index:9998;
+    background:var(--ink);
+    color:var(--cream);
+    padding:14px 20px 14px 16px;
+    border-radius:99px;
+    display:flex;align-items:center;gap:12px;
+    font-family:var(--mono);font-size:11px;
+    letter-spacing:0.22em;text-transform:uppercase;
+    box-shadow:0 12px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,69,33,0.3);
+    transition:all .3s cubic-bezier(.4,0,.2,1);
+    cursor:none;
+  }
+  .sound-toggle:hover{
+    transform:scale(1.05);
+    box-shadow:0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px var(--coral), 0 0 30px rgba(255,69,33,0.4);
+  }
+  body.audio-on .sound-toggle{
+    background:var(--coral);
+    box-shadow:0 12px 40px rgba(255,69,33,0.5), 0 0 0 1px var(--coral), 0 0 40px rgba(255,69,33,0.6);
+  }
+
+  .sound-bars{
+    display:inline-flex;gap:2px;align-items:flex-end;
+    height:14px;
+  }
+  .sound-bars span{
+    display:block;width:3px;
+    background:var(--coral);
+    border-radius:1px;
+    height:30%;
+    transition:height .12s ease-out, background .3s;
+  }
+  body.audio-on .sound-bars span{background:var(--cream)}
+  body.audio-on .sound-bars span:nth-child(1){animation:bar1 .55s infinite ease-in-out}
+  body.audio-on .sound-bars span:nth-child(2){animation:bar2 .42s infinite ease-in-out}
+  body.audio-on .sound-bars span:nth-child(3){animation:bar3 .68s infinite ease-in-out}
+  body.audio-on .sound-bars span:nth-child(4){animation:bar1 .50s infinite ease-in-out reverse}
+  @keyframes bar1{0%,100%{height:30%}50%{height:100%}}
+  @keyframes bar2{0%,100%{height:60%}50%{height:25%}}
+  @keyframes bar3{0%,100%{height:40%}50%{height:90%}}
+
+  /* pulsing ring around button when active */
+  body.audio-on .sound-toggle::after{
+    content:'';position:absolute;inset:-4px;
+    border-radius:99px;border:1px solid var(--coral);
+    animation:soundPulse 1s infinite ease-out;
+    pointer-events:none;
+  }
+  @keyframes soundPulse{
+    0%{transform:scale(1);opacity:1}
+    100%{transform:scale(1.4);opacity:0}
+  }
+
+  /* ==== BPM / STATUS READOUT ==== */
+  .tech-readout{
+    position:fixed;bottom:28px;left:24px;
+    z-index:9998;
+    font-family:var(--mono);font-size:10px;
+    letter-spacing:0.18em;text-transform:uppercase;
+    color:var(--ink);opacity:0.5;
+    display:flex;flex-direction:column;gap:4px;
+    pointer-events:none;
+    transition:color .3s, opacity .3s;
+  }
+  .tech-readout .live-dot{
+    display:inline-block;width:6px;height:6px;border-radius:50%;
+    background:var(--ink);opacity:0.3;margin-right:6px;
+    transform:translateY(-1px);
+  }
+  body.audio-on .tech-readout{color:var(--coral);opacity:0.85}
+  body.audio-on .tech-readout .live-dot{
+    background:var(--coral);opacity:1;
+    animation:livePulse 1s infinite;
+    box-shadow:0 0 10px var(--coral);
+  }
+  @keyframes livePulse{
+    0%,100%{opacity:1;transform:translateY(-1px) scale(1)}
+    50%{opacity:0.4;transform:translateY(-1px) scale(0.85)}
+  }
+
+  /* ==== CORNER NEON FRAME (only when audio on) ==== */
+  .neon-frame{
+    position:fixed;inset:8px;
+    pointer-events:none;z-index:9997;
+    opacity:0;transition:opacity .5s;
+  }
+  body.audio-on .neon-frame{opacity:1}
+  .neon-frame::before, .neon-frame::after{
+    content:'';position:absolute;
+    width:50px;height:50px;
+    border:1px solid var(--coral);
+  }
+  .neon-frame::before{
+    top:0;left:0;
+    border-right:none;border-bottom:none;
+    box-shadow:-2px -2px 20px rgba(255,69,33,0.4);
+  }
+  .neon-frame::after{
+    bottom:0;right:0;
+    border-left:none;border-top:none;
+    box-shadow:2px 2px 20px rgba(255,69,33,0.4);
+  }
+  .neon-frame .corner-tr, .neon-frame .corner-bl{
+    position:absolute;width:50px;height:50px;
+    border:1px solid var(--coral);
+  }
+  .neon-frame .corner-tr{
+    top:0;right:0;
+    border-left:none;border-bottom:none;
+    box-shadow:2px -2px 20px rgba(255,69,33,0.4);
+  }
+  .neon-frame .corner-bl{
+    bottom:0;left:0;
+    border-right:none;border-top:none;
+    box-shadow:-2px 2px 20px rgba(255,69,33,0.4);
+  }
+
+  @media (max-width:900px){
+    .sound-toggle{bottom:16px;right:16px;padding:12px 16px 12px 14px;font-size:10px}
+    .tech-readout{display:none}
+    .neon-frame{inset:4px}
+    .tech-grid{background-size:40px 40px}
+  }
+</style>
+
+<!-- TECH OVERLAYS -->
+<div class="tech-grid"></div>
+<div class="scanlines"></div>
+<div class="beat-flash"></div>
+<div class="neon-frame"><div class="corner-tr"></div><div class="corner-bl"></div></div>
+
+<!-- BPM READOUT -->
+<div class="tech-readout">
+  <div><span class="live-dot"></span><span id="audioStatus">SYSTEM IDLE</span></div>
+  <div id="bpmReadout">— BPM</div>
+</div>
+
+<!-- SOUND TOGGLE -->
+<button class="sound-toggle" id="soundToggle" aria-label="Toggle sound">
+  <span class="sound-bars">
+    <span></span><span></span><span></span><span></span>
+  </span>
+  <span class="sound-label" id="soundLabel">Play</span>
+</button>
+
+<script>
+  // ============ TECH AUDIO ENGINE — Web Audio synth, no files ============
+  let audioCtx = null;
+  let isPlaying = false;
+  let beatLoop = null;
+  let beatIndex = 0;
+  const BPM = 124;
+
+  // bass pattern in Hz (A minor-ish loop)
+  const bassPattern = [
+    55,    0, 55,   0,   65, 0,    55,  73,
+    55,    0, 65,   0,   73, 0,    55,  49
+  ];
+
+  function ensureCtx(){
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playKick(){
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+    g.gain.setValueAtTime(0.6, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.5);
+  }
+
+  function playHat(){
+    const t = audioCtx.currentTime;
+    const bufferSize = audioCtx.sampleRate * 0.04;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'highpass'; filter.frequency.value = 8000;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+    src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+    src.start(t);
+  }
+
+  function playBass(freq){
+    if (!freq) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const f = audioCtx.createBiquadFilter();
+    o.type = 'sawtooth';
+    o.frequency.value = freq;
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(1200, t);
+    f.frequency.exponentialRampToValueAtTime(200, t + 0.3);
+    g.gain.setValueAtTime(0.18, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    o.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.3);
+  }
+
+  function playStab(){
+    const t = audioCtx.currentTime;
+    [220, 277, 330].forEach(freq => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'square';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.04, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.15);
+    });
+  }
+
+  function flashBeat(type){
+    document.body.classList.add('beat', 'beat-' + type);
+    setTimeout(() => {
+      document.body.classList.remove('beat', 'beat-' + type);
+    }, 90);
+  }
+
+  function startTechno(){
+    ensureCtx();
+    const stepMs = 60000 / BPM / 2; // 8th notes
+    beatIndex = 0;
+    beatLoop = setInterval(() => {
+      const i = beatIndex % 16;
+      // kick on every quarter (every 2 8th notes)
+      if (i % 2 === 0) { playKick(); flashBeat('kick'); }
+      // hat on offbeats
+      if (i % 2 === 1) playHat();
+      // bass note
+      if (bassPattern[i]) { playBass(bassPattern[i]); flashBeat('bass'); }
+      // stab every 8 steps for variety
+      if (i === 6 || i === 14) playStab();
+      beatIndex++;
+    }, stepMs);
+  }
+
+  function stopTechno(){
+    if (beatLoop) clearInterval(beatLoop);
+    beatLoop = null;
+    document.body.classList.remove('beat','beat-kick','beat-bass');
+  }
+
+  // toggle wiring
+  const soundToggle = document.getElementById('soundToggle');
+  const soundLabel = document.getElementById('soundLabel');
+  const audioStatus = document.getElementById('audioStatus');
+  const bpmReadout = document.getElementById('bpmReadout');
+
+  soundToggle.addEventListener('click', () => {
+    isPlaying = !isPlaying;
+    if (isPlaying){
+      startTechno();
+      document.body.classList.add('audio-on');
+      soundLabel.textContent = 'Stop';
+      audioStatus.textContent = 'SYSTEM LIVE';
+      bpmReadout.textContent = BPM + ' BPM · A MIN';
+    } else {
+      stopTechno();
+      document.body.classList.remove('audio-on');
+      soundLabel.textContent = 'Play';
+      audioStatus.textContent = 'SYSTEM IDLE';
+      bpmReadout.textContent = '— BPM';
+    }
+  });
+</script>
+
+<!-- ============================================================ -->
+<!-- SPACE THEME OVERRIDE — aqua + plum + cosmic                  -->
+<!-- ============================================================ -->
+<style>
+  /* override the base palette to a cosmic aqua/plum scheme */
+  :root{
+    --cream:#0A0420 !important;
+    --cream-2:#150A30 !important;
+    --ink:#F0E8FF !important;
+    --ink-2:#DDD0F5 !important;
+    --coral:#00E5C7 !important;        /* aqua accent */
+    --coral-soft:#4FFFE0 !important;
+    --butter:#B388FF !important;       /* plum highlight */
+    --moss:#4A6FA5 !important;
+    --line:rgba(240,232,255,0.10) !important;
+  }
+
+  /* base body becomes deep space */
+  body{
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0,229,199,0.12), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(179,136,255,0.18), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 20% 80%, rgba(74,111,165,0.15), transparent 60%),
+      #0A0420 !important;
+    color:#F0E8FF !important;
+  }
+
+  /* nav blur becomes plum-tinted */
+  nav{
+    background:rgba(10,4,32,0.7) !important;
+    border-bottom:1px solid rgba(179,136,255,0.15) !important;
+  }
+  .nav-links a, .nav-cart{color:#F0E8FF !important}
+  .logo{color:#F0E8FF !important}
+  .logo .amp{color:#00E5C7 !important; text-shadow:0 0 20px rgba(0,229,199,0.5)}
+  .logo sup{color:rgba(240,232,255,0.5) !important}
+  .cart-pill{background:#150A30 !important;border-color:rgba(179,136,255,0.3) !important;color:#F0E8FF !important}
+  .cart-pill:hover{background:#00E5C7 !important;color:#0A0420 !important}
+
+  /* hero text */
+  .hero{
+    background:
+      radial-gradient(ellipse 80% 60% at 80% 20%, rgba(0,229,199,0.15), transparent),
+      radial-gradient(ellipse 60% 50% at 10% 80%, rgba(179,136,255,0.18), transparent) !important;
+  }
+  .hero h1{color:#F0E8FF !important}
+  .hero h1 em{
+    color:#00E5C7 !important;
+    text-shadow:0 0 30px rgba(0,229,199,0.4) !important;
+  }
+  .hero h1 .big-amp{
+    color:#B388FF !important;
+    text-shadow:10px 10px 0 #00E5C7, 0 0 50px rgba(179,136,255,0.5) !important;
+  }
+  .hero h1 .amp-more{
+    background:#00E5C7 !important;
+    color:#0A0420 !important;
+  }
+  .hero h1 .word-comma{color:#00E5C7 !important}
+  .hero-meta{color:rgba(240,232,255,0.65) !important}
+  .hero-meta .ca-tag{color:#00E5C7 !important}
+  .hero-meta .dot{background:#B388FF !important}
+  .hero-sub{color:rgba(240,232,255,0.78) !important}
+
+  /* buttons */
+  .btn{border-color:rgba(240,232,255,0.4) !important;color:#F0E8FF !important}
+  .btn::before{background:#00E5C7 !important}
+  .btn:hover{color:#0A0420 !important;border-color:#00E5C7 !important}
+  .btn-primary{background:#00E5C7 !important;color:#0A0420 !important;border-color:#00E5C7 !important}
+  .btn-primary:hover{color:#0A0420 !important}
+
+  /* ticker */
+  .ticker{background:#150A30 !important;border-bottom:1px solid rgba(179,136,255,0.2) !important}
+  .ticker-track i{color:#00E5C7 !important}
+
+  /* marquees */
+  .marquee{background:#150A30 !important;border-color:rgba(179,136,255,0.2) !important}
+  .marquee-track em{color:#00E5C7 !important}
+  .marquee-track .star{color:#B388FF !important}
+
+  /* sections / titles */
+  .section-num{color:#00E5C7 !important}
+  .section-num::before{background:#00E5C7 !important}
+  .section-title{color:#F0E8FF !important}
+  .section-title em{color:#00E5C7 !important;text-shadow:0 0 24px rgba(0,229,199,0.4)}
+  .section-desc{color:rgba(240,232,255,0.7) !important}
+
+  /* collections */
+  .collection-card{background:#150A30 !important}
+  .collection-card .badge{background:#00E5C7 !important;color:#0A0420 !important}
+  .collection-meta{color:#F0E8FF !important}
+  .collection-card .arrow-btn{background:#F0E8FF !important;color:#0A0420 !important}
+
+  /* custom studio dark section */
+  .custom{
+    background:linear-gradient(180deg, #0A0420 0%, #150A30 100%) !important;
+    color:#F0E8FF !important;
+  }
+  .custom::before{color:rgba(0,229,199,0.06) !important}
+  .custom-label{color:#B388FF !important}
+  .custom-label::before{background:#B388FF !important}
+  .custom h2{color:#F0E8FF !important}
+  .custom h2 em{color:#00E5C7 !important}
+  .custom h2 .underline{background-image:linear-gradient(transparent 75%, #00E5C7 75%) !important}
+  .custom p.lead{color:rgba(240,232,255,0.75) !important}
+
+  .step{background:#0A0420 !important;border-color:rgba(240,232,255,0.1) !important}
+  .step:hover{background:#150A30 !important}
+  .step-num{color:#00E5C7 !important}
+  .step h4{color:#F0E8FF !important}
+  .step p{color:rgba(240,232,255,0.6) !important}
+  .process{background:rgba(240,232,255,0.1) !important;border-color:rgba(240,232,255,0.1) !important}
+
+  /* embroidery hoop */
+  .hoop{
+    border-color:#B388FF !important;
+    box-shadow:
+      inset 0 0 0 2px rgba(0,0,0,0.3),
+      inset 0 6px 32px rgba(0,0,0,0.6),
+      0 40px 80px rgba(0,0,0,0.6),
+      0 0 80px rgba(179,136,255,0.4) !important;
+  }
+  .hoop::before{background:#B388FF !important}
+  .hoop-fabric{background:#1A0F38 !important}
+  .hoop-design{
+    color:#00E5C7 !important;
+    text-shadow:6px 6px 0 rgba(179,136,255,0.4), 0 0 60px rgba(0,229,199,0.5) !important;
+  }
+  .swatch{border-color:rgba(240,232,255,0.25) !important}
+
+  /* products */
+  .product-img{background:#150A30 !important}
+  .product-name{color:#F0E8FF !important}
+  .product-cat{color:rgba(240,232,255,0.55) !important}
+  .product-price{color:#F0E8FF !important}
+  .product-tag{background:#F0E8FF !important;color:#0A0420 !important}
+  .product-tag.embroidered{background:#00E5C7 !important;color:#0A0420 !important}
+  .product-tag.new{background:#B388FF !important;color:#0A0420 !important}
+  .product-img .quick{background:#00E5C7 !important;color:#0A0420 !important}
+
+  /* stats */
+  .stats-band{background:#150A30 !important;border-color:rgba(179,136,255,0.2) !important}
+  .stat{border-color:rgba(240,232,255,0.1) !important}
+  .stat-num{color:#F0E8FF !important}
+  .stat-num em, .stat-num .plus{color:#00E5C7 !important}
+  .stat-label{color:rgba(240,232,255,0.6) !important}
+
+  /* atelier */
+  .atelier-content h2{color:#F0E8FF !important}
+  .atelier-content h2 em{color:#00E5C7 !important}
+  .atelier-content p{color:rgba(240,232,255,0.78) !important}
+  .atelier-content p:first-of-type::first-letter{color:#00E5C7 !important}
+  .atelier-img-wrap::before{border-color:#00E5C7 !important}
+
+  /* journal */
+  .article{background:#150A30 !important}
+  .article h3{color:#F0E8FF !important}
+  .article p{color:rgba(240,232,255,0.7) !important}
+  .article-meta{color:rgba(240,232,255,0.6) !important}
+  .article-meta b{color:#00E5C7 !important}
+
+  /* newsletter — cosmic gradient */
+  .newsletter{
+    background:linear-gradient(135deg, #00E5C7 0%, #4A6FA5 50%, #B388FF 100%) !important;
+    color:#0A0420 !important;
+  }
+  .newsletter h2{color:#0A0420 !important}
+  .newsletter h2 em{color:#150A30 !important}
+  .newsletter p{color:rgba(10,4,32,0.75) !important}
+  .signup{background:#0A0420 !important}
+  .signup input{color:#F0E8FF !important}
+  .signup input::placeholder{color:rgba(240,232,255,0.4) !important}
+  .signup button{background:#00E5C7 !important;color:#0A0420 !important}
+
+  /* footer */
+  footer{background:#050218 !important;border-top:1px solid rgba(179,136,255,0.2)}
+  .footer-col h5{color:#B388FF !important}
+  .footer-col a:hover{color:#00E5C7 !important}
+  .big-logo{color:rgba(240,232,255,0.85) !important}
+  .big-logo .amp-big{color:#00E5C7 !important;text-shadow:0 0 80px rgba(0,229,199,0.4)}
+  .footer-bot a:hover, .socials a:hover{color:#00E5C7 !important}
+
+  /* loader */
+  .loader{background:#050218 !important;color:#00E5C7 !important}
+
+  /* cursor */
+  .cursor{background:#00E5C7 !important;box-shadow:0 0 20px rgba(0,229,199,0.6)}
+
+  /* float amps */
+  .float-amp{color:#00E5C7 !important;opacity:0.10 !important}
+  .float-amp.fa2{color:#B388FF !important;opacity:0.12 !important}
+
+  /* tech vibe overlays - update to space colors */
+  .tech-grid{
+    background-image:
+      linear-gradient(rgba(0,229,199,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,199,0.05) 1px, transparent 1px) !important;
+    mix-blend-mode:screen !important;
+  }
+  .scanlines{
+    background:repeating-linear-gradient(
+      0deg, rgba(255,255,255,0.02) 0, rgba(255,255,255,0.02) 1px,
+      transparent 1px, transparent 3px) !important;
+    mix-blend-mode:screen !important;
+  }
+  body.audio-on.beat .beat-flash{
+    background:radial-gradient(circle at 50% 50%, rgba(0,229,199,0.10) 0%, rgba(179,136,255,0.05) 60%, transparent 100%) !important;
+  }
+  body.audio-on.beat-bass .beat-flash{
+    background:radial-gradient(circle at 50% 50%, rgba(179,136,255,0.10) 0%, rgba(0,229,199,0.04) 60%, transparent 100%) !important;
+  }
+  body.audio-on .hero h1 em,
+  body.audio-on .section-title em,
+  body.audio-on .custom h2 em{
+    text-shadow:0 0 20px rgba(0,229,199,0.7), 0 0 40px rgba(0,229,199,0.4) !important;
+  }
+  body.audio-on.beat .hero h1 em,
+  body.audio-on.beat .section-title em,
+  body.audio-on.beat .custom h2 em{
+    text-shadow:0 0 30px #00E5C7, 0 0 60px rgba(0,229,199,0.7), 0 0 100px rgba(179,136,255,0.4) !important;
+  }
+  body.audio-on .hero h1 .big-amp{
+    text-shadow:10px 10px 0 #00E5C7, 0 0 60px rgba(179,136,255,0.7) !important;
+  }
+  body.audio-on.beat .hero h1 .big-amp{
+    text-shadow:10px 10px 0 #00E5C7, 0 0 100px #B388FF, 0 0 160px rgba(0,229,199,0.5) !important;
+  }
+  body.audio-on.beat-bass{filter:hue-rotate(15deg) saturate(1.2) !important}
+
+  .neon-frame::before, .neon-frame::after,
+  .neon-frame .corner-tr, .neon-frame .corner-bl{
+    border-color:#00E5C7 !important;
+    box-shadow:0 0 25px rgba(0,229,199,0.6) !important;
+  }
+  .sound-toggle{
+    background:#150A30 !important;
+    color:#F0E8FF !important;
+    box-shadow:0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,229,199,0.4) !important;
+  }
+  body.audio-on .sound-toggle{
+    background:#00E5C7 !important;color:#0A0420 !important;
+    box-shadow:0 12px 40px rgba(0,229,199,0.5), 0 0 50px rgba(0,229,199,0.6) !important;
+  }
+  body.audio-on .sound-toggle::after{border-color:#00E5C7 !important}
+  .sound-bars span{background:#00E5C7 !important}
+  body.audio-on .sound-bars span{background:#0A0420 !important}
+  .tech-readout{color:rgba(240,232,255,0.5) !important}
+  body.audio-on .tech-readout{color:#00E5C7 !important}
+  body.audio-on .tech-readout .live-dot{background:#00E5C7 !important;box-shadow:0 0 12px #00E5C7 !important}
+
+  /* ============ STARFIELD ============ */
+  .starfield{
+    position:fixed;inset:0;pointer-events:none;z-index:1;
+    background-image:
+      radial-gradient(1px 1px at 5% 12%, #fff, transparent),
+      radial-gradient(1px 1px at 18% 28%, #fff, transparent),
+      radial-gradient(2px 2px at 25% 65%, #B388FF, transparent),
+      radial-gradient(1px 1px at 32% 8%, #fff, transparent),
+      radial-gradient(1px 1px at 41% 45%, #00E5C7, transparent),
+      radial-gradient(1px 1px at 48% 92%, #fff, transparent),
+      radial-gradient(2px 2px at 55% 22%, #fff, transparent),
+      radial-gradient(1px 1px at 62% 78%, #B388FF, transparent),
+      radial-gradient(1px 1px at 71% 35%, #fff, transparent),
+      radial-gradient(2px 2px at 78% 88%, #00E5C7, transparent),
+      radial-gradient(1px 1px at 85% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 92% 55%, #fff, transparent),
+      radial-gradient(1px 1px at 8% 78%, #fff, transparent),
+      radial-gradient(1px 1px at 38% 73%, #fff, transparent),
+      radial-gradient(2px 2px at 65% 5%, #B388FF, transparent),
+      radial-gradient(1px 1px at 95% 95%, #fff, transparent),
+      radial-gradient(1px 1px at 14% 52%, #00E5C7, transparent),
+      radial-gradient(1px 1px at 88% 72%, #fff, transparent);
+    background-size:100% 100%;
+    opacity:0.55;
+    animation:twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:0.4}
+    50%{opacity:0.85}
+  }
+
+  /* nebula gradient blobs floating slowly */
+  .nebula{
+    position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:
+      radial-gradient(ellipse 40% 30% at 15% 25%, rgba(179,136,255,0.18), transparent 60%),
+      radial-gradient(ellipse 35% 25% at 85% 75%, rgba(0,229,199,0.14), transparent 60%),
+      radial-gradient(ellipse 30% 20% at 60% 10%, rgba(74,111,165,0.18), transparent 60%);
+    animation:nebulaFlow 20s ease-in-out infinite alternate;
+    mix-blend-mode:screen;
+  }
+  @keyframes nebulaFlow{
+    0%{transform:translate(0,0) scale(1)}
+    100%{transform:translate(20px,-30px) scale(1.1)}
+  }
+</style>
+
+<div class="starfield"></div>
+<div class="nebula"></div>
+
+<!-- ============================================================ -->
+<!-- AUDIO FIX — proper iOS unlock + master gain                  -->
+<!-- ============================================================ -->
+<script>
+(function(){
+  // replace existing button to clear old listener
+  const oldBtn = document.getElementById('soundToggle');
+  if (!oldBtn) return;
+  const btn = oldBtn.cloneNode(true);
+  oldBtn.parentNode.replaceChild(btn, oldBtn);
+
+  let ctx = null, master = null, playing = false, loop = null, step = 0;
+  const BPM = 124;
+  const stepMs = 60000 / BPM / 2;
+  const bass = [55,0,55,0,65,0,55,73,55,0,65,0,73,0,55,49];
+
+  function kick(){
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(180,t);
+    o.frequency.exponentialRampToValueAtTime(40,t+0.15);
+    g.gain.setValueAtTime(1.4,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.5);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t+0.5);
+  }
+  function hat(){
+    const t = ctx.currentTime;
+    const buf = ctx.createBuffer(1, ctx.sampleRate*0.05, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    const s = ctx.createBufferSource(); s.buffer=buf;
+    const f = ctx.createBiquadFilter(); f.type='highpass'; f.frequency.value=8000;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.35,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.05);
+    s.connect(f); f.connect(g); g.connect(master);
+    s.start(t);
+  }
+  function bassNote(freq){
+    if(!freq) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type='sawtooth'; o.frequency.value=freq;
+    f.type='lowpass';
+    f.frequency.setValueAtTime(1500,t);
+    f.frequency.exponentialRampToValueAtTime(250,t+0.3);
+    g.gain.setValueAtTime(0.45,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.28);
+    o.connect(f); f.connect(g); g.connect(master);
+    o.start(t); o.stop(t+0.3);
+  }
+  function flash(type){
+    document.body.classList.add('beat','beat-'+type);
+    setTimeout(()=>document.body.classList.remove('beat','beat-'+type),90);
+  }
+  function tick(){
+    const i = step % 16;
+    if(i % 2 === 0){ kick(); flash('kick'); }
+    if(i % 2 === 1) hat();
+    if(bass[i]){ bassNote(bass[i]); flash('bass'); }
+    step++;
+  }
+
+  const label  = btn.querySelector('.sound-label') || btn.querySelector('#soundLabel');
+  const status = document.getElementById('audioStatus');
+  const bpmEl  = document.getElementById('bpmReadout');
+
+  btn.addEventListener('click', async () => {
+    // toggle off
+    if (playing){
+      playing = false;
+      if (loop) clearInterval(loop);
+      loop = null;
+      document.body.classList.remove('audio-on','beat','beat-kick','beat-bass');
+      if (label) label.textContent = 'Play';
+      if (status) status.textContent = 'SYSTEM IDLE';
+      if (bpmEl) bpmEl.textContent = '— BPM';
+      return;
+    }
+    // toggle on — must unlock during this user gesture
+    try {
+      if (!ctx){
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC){
+          if (status) status.textContent = 'NO AUDIO API';
+          return;
+        }
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.8;
+        master.connect(ctx.destination);
+      }
+      if (ctx.state !== 'running') await ctx.resume();
+      // play one beat synchronously inside the gesture for iOS unlock
+      step = 0;
+      tick();
+      loop = setInterval(tick, stepMs);
+      playing = true;
+      document.body.classList.add('audio-on');
+      if (label) label.textContent = 'Stop';
+      if (status) status.textContent = 'SYSTEM LIVE';
+      if (bpmEl) bpmEl.textContent = BPM + ' BPM · A MIN';
+    } catch(e){
+      console.error('Audio start failed:', e);
+      if (status) status.textContent = 'AUDIO BLOCKED';
+      if (bpmEl) bpmEl.textContent = 'CHECK SILENT';
+    }
+  });
+})();
+</script>
+</body>
+</html>
