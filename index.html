@@ -3,6 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script>
+  // Netlify Identity callback hashes (recovery, invite, confirmation, email_change)
+  // arrive at the site root. Forward them to /admin.html where handleAuthCallback()
+  // is wired up, preserving the hash so the token is processed.
+  (function () {
+    var h = window.location.hash || '';
+    if (/(^|[#&])(recovery_token|invite_token|confirmation_token|email_change_token|access_token|error)=/.test(h)) {
+      window.location.replace('/admin.html' + h);
+    }
+  })();
+</script>
 <title>&amp; more — California Apparel · Embroidery, DTG &amp; Print</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
