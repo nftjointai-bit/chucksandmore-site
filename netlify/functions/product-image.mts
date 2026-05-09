@@ -1,6 +1,13 @@
 import type { Context, Config } from '@netlify/functions'
 import { getStore } from '@netlify/blobs'
-import { getUser } from '@netlify/identity'
+
+const DEFAULT_PASSWORD = 'andmore2024'
+
+function isAuthorized(req: Request): boolean {
+  const key = req.headers.get('x-admin-key') || ''
+  const expected = process.env.ADMIN_PASSWORD || DEFAULT_PASSWORD
+  return key === expected
+}
 
 const MAX_BYTES = 5 * 1024 * 1024
 const ALLOWED_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'])
@@ -24,8 +31,7 @@ export default async (req: Request, context: Context) => {
 
   if (req.method === 'POST') {
     if (id) return new Response('POST to /api/product-image (no id)', { status: 400 })
-    const user = await getUser()
-    if (!user) return new Response('Unauthorized', { status: 401 })
+    if (!isAuthorized(req)) return new Response('Unauthorized', { status: 401 })
 
     const contentType = (req.headers.get('content-type') ?? '').toLowerCase()
     if (!ALLOWED_TYPES.has(contentType)) {

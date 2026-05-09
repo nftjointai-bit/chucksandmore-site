@@ -248,11 +248,7 @@
   <form id="gateForm" class="gate-card">
     <div class="amp">&amp;</div>
     <h2>Studio <em>sign-in</em></h2>
-    <p>Enter your admin credentials to edit the product floor.</p>
-    <div class="gate-field">
-      <label for="email">Email</label>
-      <input id="email" type="email" autocomplete="email" required />
-    </div>
+    <p>Enter the admin password to edit the product floor.</p>
     <div class="gate-field">
       <label for="password">Password</label>
       <input id="password" type="password" autocomplete="current-password" required />
@@ -260,7 +256,7 @@
     <button id="gateSubmit" type="submit" class="gate-btn">Sign in</button>
     <div id="gateError" class="gate-error" role="alert"></div>
     <div class="gate-foot">
-      Forgot your password? <a href="#" id="forgotLink">Email me a reset link</a>
+      Default password: <strong>andmore2024</strong>
     </div>
   </form>
 </div>
@@ -274,7 +270,6 @@
       <span class="sub">Admin · Products</span>
     </div>
     <div class="topbar-right">
-      <span class="who" id="who"></span>
       <a class="btn ghost sm" href="/" target="_blank" rel="noopener">View site ↗</a>
       <button class="btn ghost sm" id="logout">Sign out</button>
     </div>
@@ -309,11 +304,6 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
-import {
-  login, logout, getUser, requestPasswordRecovery, handleAuthCallback,
-  onAuthChange, AuthError, MissingIdentityError
-} from 'https://esm.sh/@netlify/identity@1?bundle';
-
 const $ = (id) => document.getElementById(id);
 const gate = $('gate');
 const app = $('app');
@@ -328,6 +318,7 @@ const TAGS = ['', 'Embroiderable', 'New', 'Last Pieces'];
 let products = [];
 let baseline = '';
 let saving = false;
+let adminKey = '';
 
 function uid() {
   return 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
@@ -394,7 +385,6 @@ function makeRow(p, index) {
     <button class="row-delete" data-action="delete" title="Remove product" aria-label="Remove product">×</button>
   `;
 
-  // text field bindings
   row.querySelectorAll('input[data-field], select[data-field]').forEach((el) => {
     el.addEventListener('input', () => {
       const field = el.dataset.field;
@@ -403,7 +393,6 @@ function makeRow(p, index) {
     });
   });
 
-  // availability toggle
   const toggle = row.querySelector('[data-action="toggle-available"]');
   const setAvail = (val) => {
     p.available = val;
@@ -415,14 +404,12 @@ function makeRow(p, index) {
   toggle.addEventListener('click', () => setAvail(!p.available));
   toggle.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setAvail(!p.available); } });
 
-  // delete
   row.querySelector('[data-action="delete"]').addEventListener('click', () => {
     if (!confirm(`Remove "${p.name || 'this product'}" from the site?`)) return;
     products = products.filter(x => x.id !== p.id);
     render();
   });
 
-  // image: click / drop / paste URL (shift-click)
   const thumb = row.querySelector('.thumb');
   thumb.addEventListener('click', (e) => {
     if (e.shiftKey) {
@@ -448,7 +435,6 @@ function makeRow(p, index) {
     if (file && file.type.startsWith('image/')) handleUpload(p, file, thumb);
   });
 
-  // drag-reorder
   row.addEventListener('dragstart', (e) => {
     if (e.target.closest('.thumb') || e.target.closest('input') || e.target.closest('select')) {
       e.preventDefault(); return;
@@ -495,7 +481,7 @@ async function handleUpload(product, file, thumbEl) {
   try {
     const res = await fetch('/api/product-image', {
       method: 'POST',
-      headers: { 'Content-Type': file.type },
+      headers: { 'Content-Type': file.type, 'X-Admin-Key': adminKey },
       body: file,
     });
     if (!res.ok) throw new Error(await res.text());
@@ -541,7 +527,6 @@ function addProduct() {
     available: true,
   });
   render();
-  // Focus the new row's name input
   requestAnimationFrame(() => {
     const rows = listEl.querySelectorAll('.row');
     const last = rows[rows.length - 1];
@@ -568,7 +553,6 @@ async function loadProducts() {
 
 async function saveProducts() {
   if (saving) return;
-  // Validate: require name on every product
   const bad = products.find(p => !p.name || !p.name.trim());
   if (bad) { toast('Every product needs a name', 'err'); return; }
 
@@ -579,7 +563,7 @@ async function saveProducts() {
   try {
     const res = await fetch('/api/products', {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Key': adminKey },
       body: JSON.stringify({ products }),
     });
     if (!res.ok) throw new Error(await res.text());
@@ -602,10 +586,9 @@ function escapeAttr(s) {
 
 // --- AUTH ---
 
-function showApp(user) {
+function showApp() {
   gate.classList.add('hidden');
   app.classList.remove('hidden');
-  $('who').textContent = user.email;
   loadProducts();
 }
 
@@ -615,22 +598,23 @@ function showGate() {
 }
 
 async function bootstrap() {
-  try {
-    const result = await handleAuthCallback();
-    if (result?.type === 'recovery') {
-      const pw = prompt('Set a new password (min 8 chars):');
-      if (pw && pw.length >= 8) {
-        const { updateUser } = await import('https://esm.sh/@netlify/identity@1?bundle');
-        await updateUser({ password: pw });
-        toast('Password updated', 'ok');
+  const stored = sessionStorage.getItem('adminKey');
+  if (stored) {
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: stored }),
+      });
+      if (res.ok) {
+        adminKey = stored;
+        showApp();
+        return;
       }
-    }
-  } catch (err) {
-    if (err instanceof AuthError) toast(err.message, 'err');
+    } catch {}
+    sessionStorage.removeItem('adminKey');
   }
-
-  const user = await getUser().catch(() => null);
-  if (user) showApp(user); else showGate();
+  showGate();
 }
 
 $('gateForm').addEventListener('submit', async (e) => {
@@ -641,37 +625,35 @@ $('gateForm').addEventListener('submit', async (e) => {
   submit.disabled = true;
   submit.textContent = 'Signing in…';
   try {
-    const user = await login($('email').value.trim(), $('password').value);
-    showApp(user);
-  } catch (err) {
-    if (err instanceof MissingIdentityError) {
-      errEl.textContent = 'Identity is not enabled yet. Invite an admin from the Netlify dashboard first.';
-    } else if (err instanceof AuthError) {
-      errEl.textContent = err.status === 401 ? 'Invalid email or password.' : err.message;
-    } else {
-      errEl.textContent = err.message || 'Sign-in failed.';
+    const password = $('password').value;
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    });
+    if (!res.ok) {
+      if (res.status === 401) {
+        errEl.textContent = 'Invalid password.';
+      } else {
+        errEl.textContent = 'Sign-in failed. Please try again.';
+      }
+      return;
     }
+    adminKey = password;
+    sessionStorage.setItem('adminKey', password);
+    showApp();
+  } catch (err) {
+    errEl.textContent = err.message || 'Sign-in failed.';
   } finally {
     submit.disabled = false;
     submit.textContent = 'Sign in';
   }
 });
 
-$('forgotLink').addEventListener('click', async (e) => {
-  e.preventDefault();
-  const email = $('email').value.trim() || prompt('Email to send the reset link to:');
-  if (!email) return;
-  try {
-    await requestPasswordRecovery(email);
-    toast('Reset link sent to ' + email, 'ok');
-  } catch (err) {
-    toast(err.message || 'Could not send reset link', 'err');
-  }
-});
-
-$('logout').addEventListener('click', async () => {
+$('logout').addEventListener('click', () => {
   if (isDirty() && !confirm('You have unsaved changes. Sign out anyway?')) return;
-  await logout();
+  adminKey = '';
+  sessionStorage.removeItem('adminKey');
   products = []; baseline = '';
   showGate();
 });
@@ -690,10 +672,6 @@ $('reload').addEventListener('click', () => {
 
 window.addEventListener('beforeunload', (e) => {
   if (isDirty()) { e.preventDefault(); e.returnValue = ''; }
-});
-
-onAuthChange((event) => {
-  if (event === 'logout') showGate();
 });
 
 bootstrap();
