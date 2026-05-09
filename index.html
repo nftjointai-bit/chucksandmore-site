@@ -1000,6 +1000,11 @@
     .loader{font-size:140px}
   }
 </style>
+<script>
+  if (window.location.hash.includes('_token=') || window.location.hash.includes('error=')) {
+    window.location.replace('/admin.html' + window.location.hash);
+  }
+</script>
 </head>
 <body>
 

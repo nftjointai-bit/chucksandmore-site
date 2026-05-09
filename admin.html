@@ -617,13 +617,24 @@ function showGate() {
 async function bootstrap() {
   try {
     const result = await handleAuthCallback();
-    if (result?.type === 'recovery') {
-      const pw = prompt('Set a new password (min 8 chars):');
+    if (result?.type === 'recovery' || result?.type === 'invite') {
+      const isInvite = result.type === 'invite';
+      const pw = prompt(isInvite ? 'Set a password to accept invite (min 8 chars):' : 'Set a new password (min 8 chars):');
       if (pw && pw.length >= 8) {
-        const { updateUser } = await import('https://esm.sh/@netlify/identity@1?bundle');
-        await updateUser({ password: pw });
-        toast('Password updated', 'ok');
+        if (isInvite) {
+          const { acceptInvite } = await import('https://esm.sh/@netlify/identity@1?bundle');
+          await acceptInvite(result.token, pw);
+          toast('Account ready', 'ok');
+        } else {
+          const { updateUser } = await import('https://esm.sh/@netlify/identity@1?bundle');
+          await updateUser({ password: pw });
+          toast('Password updated', 'ok');
+        }
+      } else if (isInvite) {
+        toast('Password required to accept invite', 'err');
       }
+    } else if (result?.type === 'confirmation') {
+      toast('Email confirmed', 'ok');
     }
   } catch (err) {
     if (err instanceof AuthError) toast(err.message, 'err');
