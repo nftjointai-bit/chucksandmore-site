@@ -222,6 +222,7 @@
   .gate-error{color:var(--coral);font-family:var(--mono);font-size:11px;margin-top:12px;min-height:1em}
   .gate-foot{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;opacity:0.55;text-align:center}
   .gate-foot a{color:var(--coral);text-decoration:underline}
+  .gate-ok{color:#2d7a4f;font-family:var(--mono);font-size:11px;margin-top:12px;min-height:1em}
 
   .hidden{display:none !important}
 
@@ -262,6 +263,22 @@
     <div class="gate-foot">
       Forgot your password? <a href="#" id="forgotLink">Email me a reset link</a>
     </div>
+  </form>
+  <form id="setPasswordForm" class="gate-card hidden">
+    <div class="amp">&amp;</div>
+    <h2 id="setPwTitle">Set your <em>password</em></h2>
+    <p id="setPwDesc">Choose a password for your admin account (min 8 characters).</p>
+    <div class="gate-field">
+      <label for="newPassword">New password</label>
+      <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required />
+    </div>
+    <div class="gate-field">
+      <label for="confirmPassword">Confirm password</label>
+      <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required />
+    </div>
+    <button id="setPwSubmit" type="submit" class="gate-btn">Set password &amp; sign in</button>
+    <div id="setPwError" class="gate-error" role="alert"></div>
+    <div id="setPwOk" class="gate-ok" role="status"></div>
   </form>
 </div>
 
@@ -311,7 +328,7 @@
 <script type="module">
 import {
   login, logout, getUser, requestPasswordRecovery, handleAuthCallback,
-  onAuthChange, AuthError, MissingIdentityError
+  onAuthChange, updateUser, acceptInvite, AuthError, MissingIdentityError
 } from 'https://esm.sh/@netlify/identity@1?bundle';
 
 const $ = (id) => document.getElementById(id);
@@ -614,16 +631,78 @@ function showGate() {
   gate.classList.remove('hidden');
 }
 
+const setPasswordForm = $('setPasswordForm');
+let pendingInviteToken = null;
+
+function showSetPassword(mode) {
+  gate.classList.remove('hidden');
+  $('gateForm').classList.add('hidden');
+  setPasswordForm.classList.remove('hidden');
+  app.classList.add('hidden');
+  $('setPwError').textContent = '';
+  $('setPwOk').textContent = '';
+  $('newPassword').value = '';
+  $('confirmPassword').value = '';
+  if (mode === 'invite') {
+    $('setPwTitle').innerHTML = 'Accept your <em>invite</em>';
+    $('setPwDesc').textContent = 'Set a password to activate your admin account.';
+  } else {
+    $('setPwTitle').innerHTML = 'Reset your <em>password</em>';
+    $('setPwDesc').textContent = 'Choose a new password for your admin account (min 8 characters).';
+  }
+}
+
+setPasswordForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pw = $('newPassword').value;
+  const confirm = $('confirmPassword').value;
+  const errEl = $('setPwError');
+  const okEl = $('setPwOk');
+  const btn = $('setPwSubmit');
+  errEl.textContent = '';
+  okEl.textContent = '';
+
+  if (pw.length < 8) { errEl.textContent = 'Password must be at least 8 characters.'; return; }
+  if (pw !== confirm) { errEl.textContent = 'Passwords do not match.'; return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Setting password…';
+  try {
+    if (pendingInviteToken) {
+      await acceptInvite(pendingInviteToken, pw);
+      pendingInviteToken = null;
+    } else {
+      await updateUser({ password: pw });
+    }
+    okEl.textContent = 'Password set! Signing you in…';
+    const user = await getUser().catch(() => null);
+    if (user) {
+      showApp(user);
+      toast('Welcome! You are now signed in.', 'ok');
+    } else {
+      setPasswordForm.classList.add('hidden');
+      $('gateForm').classList.remove('hidden');
+      toast('Password set. Please sign in with your new password.', 'ok');
+    }
+  } catch (err) {
+    errEl.textContent = err.message || 'Could not set password.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Set password & sign in';
+  }
+});
+
 async function bootstrap() {
   try {
     const result = await handleAuthCallback();
     if (result?.type === 'recovery') {
-      const pw = prompt('Set a new password (min 8 chars):');
-      if (pw && pw.length >= 8) {
-        const { updateUser } = await import('https://esm.sh/@netlify/identity@1?bundle');
-        await updateUser({ password: pw });
-        toast('Password updated', 'ok');
-      }
+      showSetPassword('recovery');
+      return;
+    }
+    if (result?.type === 'invite') {
+      pendingInviteToken = result.token;
+      showSetPassword('invite');
+      return;
     }
   } catch (err) {
     if (err instanceof AuthError) toast(err.message, 'err');
