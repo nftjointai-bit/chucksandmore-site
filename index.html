@@ -1796,138 +1796,7 @@
 </button>
 
 <script>
-  // ============ TECH AUDIO ENGINE — Web Audio synth, no files ============
-  let audioCtx = null;
-  let isPlaying = false;
-  let beatLoop = null;
-  let beatIndex = 0;
-  const BPM = 124;
-
-  // bass pattern in Hz (A minor-ish loop)
-  const bassPattern = [
-    55,    0, 55,   0,   65, 0,    55,  73,
-    55,    0, 65,   0,   73, 0,    55,  49
-  ];
-
-  function ensureCtx(){
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-  }
-
-  function playKick(){
-    const t = audioCtx.currentTime;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(150, t);
-    o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
-    g.gain.setValueAtTime(0.6, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(t); o.stop(t + 0.5);
-  }
-
-  function playHat(){
-    const t = audioCtx.currentTime;
-    const bufferSize = audioCtx.sampleRate * 0.04;
-    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-    const src = audioCtx.createBufferSource();
-    src.buffer = buffer;
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'highpass'; filter.frequency.value = 8000;
-    const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.15, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
-    src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
-    src.start(t);
-  }
-
-  function playBass(freq){
-    if (!freq) return;
-    const t = audioCtx.currentTime;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    const f = audioCtx.createBiquadFilter();
-    o.type = 'sawtooth';
-    o.frequency.value = freq;
-    f.type = 'lowpass';
-    f.frequency.setValueAtTime(1200, t);
-    f.frequency.exponentialRampToValueAtTime(200, t + 0.3);
-    g.gain.setValueAtTime(0.18, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-    o.connect(f); f.connect(g); g.connect(audioCtx.destination);
-    o.start(t); o.stop(t + 0.3);
-  }
-
-  function playStab(){
-    const t = audioCtx.currentTime;
-    [220, 277, 330].forEach(freq => {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'square';
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.04, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(t); o.stop(t + 0.15);
-    });
-  }
-
-  function flashBeat(type){
-    document.body.classList.add('beat', 'beat-' + type);
-    setTimeout(() => {
-      document.body.classList.remove('beat', 'beat-' + type);
-    }, 90);
-  }
-
-  function startTechno(){
-    ensureCtx();
-    const stepMs = 60000 / BPM / 2; // 8th notes
-    beatIndex = 0;
-    beatLoop = setInterval(() => {
-      const i = beatIndex % 16;
-      // kick on every quarter (every 2 8th notes)
-      if (i % 2 === 0) { playKick(); flashBeat('kick'); }
-      // hat on offbeats
-      if (i % 2 === 1) playHat();
-      // bass note
-      if (bassPattern[i]) { playBass(bassPattern[i]); flashBeat('bass'); }
-      // stab every 8 steps for variety
-      if (i === 6 || i === 14) playStab();
-      beatIndex++;
-    }, stepMs);
-  }
-
-  function stopTechno(){
-    if (beatLoop) clearInterval(beatLoop);
-    beatLoop = null;
-    document.body.classList.remove('beat','beat-kick','beat-bass');
-  }
-
-  // toggle wiring
-  const soundToggle = document.getElementById('soundToggle');
-  const soundLabel = document.getElementById('soundLabel');
-  const audioStatus = document.getElementById('audioStatus');
-  const bpmReadout = document.getElementById('bpmReadout');
-
-  soundToggle.addEventListener('click', () => {
-    isPlaying = !isPlaying;
-    if (isPlaying){
-      startTechno();
-      document.body.classList.add('audio-on');
-      soundLabel.textContent = 'Stop';
-      audioStatus.textContent = 'SYSTEM LIVE';
-      bpmReadout.textContent = BPM + ' BPM · A MIN';
-    } else {
-      stopTechno();
-      document.body.classList.remove('audio-on');
-      soundLabel.textContent = 'Play';
-      audioStatus.textContent = 'SYSTEM IDLE';
-      bpmReadout.textContent = '— BPM';
-    }
-  });
+  // placeholder — real audio engine is below after theme styles
 </script>
 
 <!-- ============================================================ -->
@@ -2230,114 +2099,141 @@
 <div class="starfield"></div>
 <div class="nebula"></div>
 
-<!-- ============================================================ -->
-<!-- AUDIO FIX — proper iOS unlock + master gain                  -->
-<!-- ============================================================ -->
 <script>
 (function(){
-  // replace existing button to clear old listener
-  const oldBtn = document.getElementById('soundToggle');
-  if (!oldBtn) return;
-  const btn = oldBtn.cloneNode(true);
-  oldBtn.parentNode.replaceChild(btn, oldBtn);
+  var btn = document.getElementById('soundToggle');
+  if (!btn) return;
 
-  let ctx = null, master = null, playing = false, loop = null, step = 0;
-  const BPM = 124;
-  const stepMs = 60000 / BPM / 2;
-  const bass = [55,0,55,0,65,0,55,73,55,0,65,0,73,0,55,49];
+  var ctx = null, master = null, playing = false, loop = null, step = 0;
+  var BPM = 124;
+  var stepMs = 60000 / BPM / 2;
+  var bassSeq = [55,0,55,0,65,0,55,73,55,0,65,0,73,0,55,49];
+
+  function initAudio(){
+    if (ctx) return true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 1.0;
+    master.connect(ctx.destination);
+    return true;
+  }
 
   function kick(){
-    const t = ctx.currentTime;
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type='sine';
-    o.frequency.setValueAtTime(180,t);
-    o.frequency.exponentialRampToValueAtTime(40,t+0.15);
-    g.gain.setValueAtTime(1.4,t);
-    g.gain.exponentialRampToValueAtTime(0.001,t+0.5);
+    var t = ctx.currentTime;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(180, t);
+    o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+    g.gain.setValueAtTime(1.2, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
     o.connect(g); g.connect(master);
-    o.start(t); o.stop(t+0.5);
+    o.start(t); o.stop(t + 0.5);
   }
+
   function hat(){
-    const t = ctx.currentTime;
-    const buf = ctx.createBuffer(1, ctx.sampleRate*0.05, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
-    const s = ctx.createBufferSource(); s.buffer=buf;
-    const f = ctx.createBiquadFilter(); f.type='highpass'; f.frequency.value=8000;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.35,t);
-    g.gain.exponentialRampToValueAtTime(0.001,t+0.05);
+    var t = ctx.currentTime;
+    var len = ctx.sampleRate * 0.05;
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    var s = ctx.createBufferSource(); s.buffer = buf;
+    var f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 8000;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.35, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
     s.connect(f); f.connect(g); g.connect(master);
     s.start(t);
   }
+
   function bassNote(freq){
-    if(!freq) return;
-    const t = ctx.currentTime;
-    const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-    o.type='sawtooth'; o.frequency.value=freq;
-    f.type='lowpass';
-    f.frequency.setValueAtTime(1500,t);
-    f.frequency.exponentialRampToValueAtTime(250,t+0.3);
-    g.gain.setValueAtTime(0.45,t);
-    g.gain.exponentialRampToValueAtTime(0.001,t+0.28);
+    if (!freq) return;
+    var t = ctx.currentTime;
+    var o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = freq;
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(1500, t);
+    f.frequency.exponentialRampToValueAtTime(250, t + 0.3);
+    g.gain.setValueAtTime(0.45, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
     o.connect(f); f.connect(g); g.connect(master);
-    o.start(t); o.stop(t+0.3);
+    o.start(t); o.stop(t + 0.3);
   }
+
+  function stab(){
+    var t = ctx.currentTime;
+    [220, 277, 330].forEach(function(freq){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.15);
+    });
+  }
+
   function flash(type){
-    document.body.classList.add('beat','beat-'+type);
-    setTimeout(()=>document.body.classList.remove('beat','beat-'+type),90);
+    document.body.classList.add('beat', 'beat-' + type);
+    setTimeout(function(){ document.body.classList.remove('beat', 'beat-' + type); }, 90);
   }
+
   function tick(){
-    const i = step % 16;
-    if(i % 2 === 0){ kick(); flash('kick'); }
-    if(i % 2 === 1) hat();
-    if(bass[i]){ bassNote(bass[i]); flash('bass'); }
+    var i = step % 16;
+    if (i % 2 === 0){ kick(); flash('kick'); }
+    if (i % 2 === 1) hat();
+    if (bassSeq[i]){ bassNote(bassSeq[i]); flash('bass'); }
+    if (i === 6 || i === 14) stab();
     step++;
   }
 
-  const label  = btn.querySelector('.sound-label') || btn.querySelector('#soundLabel');
-  const status = document.getElementById('audioStatus');
-  const bpmEl  = document.getElementById('bpmReadout');
+  var label  = document.getElementById('soundLabel');
+  var status = document.getElementById('audioStatus');
+  var bpmEl  = document.getElementById('bpmReadout');
 
-  btn.addEventListener('click', async () => {
-    // toggle off
-    if (playing){
-      playing = false;
-      if (loop) clearInterval(loop);
-      loop = null;
-      document.body.classList.remove('audio-on','beat','beat-kick','beat-bass');
-      if (label) label.textContent = 'Play';
-      if (status) status.textContent = 'SYSTEM IDLE';
-      if (bpmEl) bpmEl.textContent = '— BPM';
+  function stop(){
+    playing = false;
+    if (loop) clearInterval(loop);
+    loop = null;
+    document.body.classList.remove('audio-on', 'beat', 'beat-kick', 'beat-bass');
+    if (label) label.textContent = 'Play';
+    if (status) status.textContent = 'SYSTEM IDLE';
+    if (bpmEl) bpmEl.textContent = '— BPM';
+  }
+
+  btn.addEventListener('click', function(){
+    if (playing){ stop(); return; }
+
+    if (!initAudio()){
+      if (status) status.textContent = 'NO AUDIO API';
       return;
     }
-    // toggle on — must unlock during this user gesture
-    try {
-      if (!ctx){
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC){
-          if (status) status.textContent = 'NO AUDIO API';
-          return;
-        }
-        ctx = new AC();
-        master = ctx.createGain();
-        master.gain.value = 0.8;
-        master.connect(ctx.destination);
-      }
-      if (ctx.state !== 'running') await ctx.resume();
-      // play one beat synchronously inside the gesture for iOS unlock
-      step = 0;
-      tick();
-      loop = setInterval(tick, stepMs);
-      playing = true;
-      document.body.classList.add('audio-on');
-      if (label) label.textContent = 'Stop';
-      if (status) status.textContent = 'SYSTEM LIVE';
-      if (bpmEl) bpmEl.textContent = BPM + ' BPM · A MIN';
-    } catch(e){
-      console.error('Audio start failed:', e);
-      if (status) status.textContent = 'AUDIO BLOCKED';
-      if (bpmEl) bpmEl.textContent = 'CHECK SILENT';
+
+    // Resume must happen synchronously inside user gesture for iOS/Android unlock.
+    // We call resume(), then immediately schedule sound — even if the promise
+    // hasn't resolved yet, the browser sees it was triggered by a tap.
+    var resumed = ctx.resume();
+
+    step = 0;
+    tick();
+    loop = setInterval(tick, stepMs);
+    playing = true;
+    document.body.classList.add('audio-on');
+    if (label) label.textContent = 'Stop';
+    if (status) status.textContent = 'SYSTEM LIVE';
+    if (bpmEl) bpmEl.textContent = BPM + ' BPM · A MIN';
+
+    // If resume takes a moment (iOS), wait and re-confirm
+    if (resumed && typeof resumed.then === 'function'){
+      resumed.then(function(){
+        if (!playing) return;
+        if (status) status.textContent = 'SYSTEM LIVE';
+      }).catch(function(e){
+        console.error('Audio resume failed:', e);
+        stop();
+        if (status) status.textContent = 'AUDIO BLOCKED';
+        if (bpmEl) bpmEl.textContent = 'UNMUTE DEVICE';
+      });
     }
   });
 })();
