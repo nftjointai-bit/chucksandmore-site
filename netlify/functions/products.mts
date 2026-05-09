@@ -1,6 +1,13 @@
 import type { Context, Config } from '@netlify/functions'
 import { getStore } from '@netlify/blobs'
-import { getUser } from '@netlify/identity'
+
+const DEFAULT_PASSWORD = 'andmore2024'
+
+function isAuthorized(req: Request): boolean {
+  const key = req.headers.get('x-admin-key') || ''
+  const expected = process.env.ADMIN_PASSWORD || DEFAULT_PASSWORD
+  return key === expected
+}
 
 type Product = {
   id: string
@@ -50,8 +57,7 @@ export default async (req: Request, _context: Context) => {
   }
 
   if (req.method === 'PUT') {
-    const user = await getUser()
-    if (!user) return new Response('Unauthorized', { status: 401 })
+    if (!isAuthorized(req)) return new Response('Unauthorized', { status: 401 })
 
     let body: unknown
     try {
@@ -81,7 +87,7 @@ export default async (req: Request, _context: Context) => {
     await store.setJSON('products', {
       products,
       updatedAt: new Date().toISOString(),
-      updatedBy: user.email,
+      updatedBy: 'admin',
     })
     return Response.json({ ok: true, count: products.length })
   }
