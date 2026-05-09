@@ -624,6 +624,8 @@ async function bootstrap() {
         await updateUser({ password: pw });
         toast('Password updated', 'ok');
       }
+    } else if (result?.type === 'confirmation') {
+      toast('Email confirmed. You are now logged in.', 'ok');
     }
   } catch (err) {
     if (err instanceof AuthError) toast(err.message, 'err');
