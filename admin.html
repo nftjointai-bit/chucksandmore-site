@@ -223,12 +223,75 @@
   .gate-foot{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;opacity:0.55;text-align:center}
   .gate-foot a{color:var(--coral);text-decoration:underline}
 
+  /* TABS */
+  .tabs{
+    display:flex;gap:0;margin-bottom:36px;
+    border-bottom:1px solid var(--line);
+  }
+  .tab{
+    padding:12px 24px;
+    font-family:var(--mono);font-size:11px;letter-spacing:0.16em;text-transform:uppercase;
+    background:none;border:none;border-bottom:2px solid transparent;
+    color:var(--ink);opacity:0.55;cursor:pointer;
+    transition:all .18s ease;
+  }
+  .tab:hover{opacity:0.85}
+  .tab.active{opacity:1;border-bottom-color:var(--coral);color:var(--coral)}
+
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+
+  /* MUSIC ROWS */
+  .music-row{
+    display:grid;
+    grid-template-columns:28px 56px 1.4fr 1fr 80px 36px;
+    gap:14px;align-items:center;
+    padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .music-row:hover{border-color:rgba(13,13,13,0.2)}
+  .music-row.dragging{opacity:0.4}
+  .music-row.drag-over{border-color:var(--coral);box-shadow:0 0 0 2px rgba(255,69,33,0.15)}
+
+  .music-icon{
+    width:56px;height:56px;border-radius:10px;
+    background:var(--cream-2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;
+    border:1px solid var(--line);
+    flex-shrink:0;
+  }
+  .music-icon.uploading{opacity:0.5}
+
+  .music-preview{
+    display:flex;align-items:center;gap:8px;
+  }
+  .music-preview audio{height:32px;width:100%;max-width:200px}
+  .music-preview .dur{
+    font-family:var(--mono);font-size:11px;
+    letter-spacing:0.1em;opacity:0.6;white-space:nowrap;
+  }
+
+  .upload-zone{
+    margin-top:14px;padding:40px 24px;
+    border:2px dashed rgba(13,13,13,0.2);border-radius:14px;
+    text-align:center;font-family:var(--mono);font-size:11px;
+    letter-spacing:0.16em;text-transform:uppercase;
+    color:rgba(13,13,13,0.5);background:rgba(255,255,255,0.3);
+    transition:all .15s ease;cursor:pointer;
+  }
+  .upload-zone:hover{border-color:var(--ink);color:var(--ink);background:rgba(255,255,255,0.5)}
+  .upload-zone.dragover{border-color:var(--coral);color:var(--coral);background:rgba(255,69,33,0.04)}
+  .upload-zone p{margin-top:8px;font-size:10px;opacity:0.65;letter-spacing:0.12em}
+
   .hidden{display:none !important}
 
   @media (max-width:1000px){
     .row{grid-template-columns:28px 96px 1fr 1fr 100px 120px 32px 80px;gap:10px;padding:12px}
     .thumb{width:96px;height:96px}
     h1.page-title{font-size:40px}
+    .music-row{grid-template-columns:28px 48px 1fr 1fr 70px 32px;gap:10px;padding:12px}
+    .music-icon{width:48px;height:48px;font-size:18px}
   }
   @media (max-width:760px){
     .row{grid-template-columns:1fr;gap:12px}
@@ -238,6 +301,7 @@
     h1.page-title{font-size:32px}
     .savebar{left:16px;right:16px;transform:none;justify-content:center}
     .savebar.show{transform:translateY(0)}
+    .music-row{grid-template-columns:1fr;gap:12px}
   }
 </style>
 </head>
@@ -271,7 +335,7 @@
     <div class="brand">
       <span class="amp">&amp;</span>
       <span class="name">more</span>
-      <span class="sub">Admin · Products</span>
+      <span class="sub">Admin</span>
     </div>
     <div class="topbar-right">
       <span class="who" id="who"></span>
@@ -284,25 +348,59 @@
     <h1 class="page-title">Picked from the <em>floor.</em></h1>
     <div class="page-sub">03 / This week — drag to reorder · tap image to upload</div>
 
-    <div class="toolbar">
-      <div class="count" id="count">— products</div>
-      <div class="status" id="status">Loaded</div>
-      <button class="btn ghost sm" id="reload" type="button">Reload</button>
+    <div class="tabs">
+      <button class="tab active" data-tab="products">Products</button>
+      <button class="tab" data-tab="music">Music</button>
     </div>
 
-    <div id="list" class="list skeleton">
-      <div class="sk-row"></div>
-      <div class="sk-row"></div>
-      <div class="sk-row"></div>
+    <!-- PRODUCTS TAB -->
+    <div class="tab-panel active" id="panel-products">
+      <div class="toolbar">
+        <div class="count" id="count">— products</div>
+        <div class="status" id="status">Loaded</div>
+        <button class="btn ghost sm" id="reload" type="button">Reload</button>
+      </div>
+
+      <div id="list" class="list skeleton">
+        <div class="sk-row"></div>
+        <div class="sk-row"></div>
+        <div class="sk-row"></div>
+      </div>
+
+      <button type="button" class="add-row" id="add">+ Add product</button>
     </div>
 
-    <button type="button" class="add-row" id="add">+ Add product</button>
+    <!-- MUSIC TAB -->
+    <div class="tab-panel" id="panel-music">
+      <div class="toolbar">
+        <div class="count" id="musicCount">— tracks</div>
+        <div class="status" id="musicStatus">Loaded</div>
+        <button class="btn ghost sm" id="musicReload" type="button">Reload</button>
+      </div>
+
+      <div id="musicList" class="list skeleton">
+        <div class="sk-row"></div>
+        <div class="sk-row"></div>
+      </div>
+
+      <div class="upload-zone" id="musicUploadZone">
+        ♫ Drop audio files here or click to upload
+        <p>MP3, WAV, OGG, AAC, FLAC · Max 15 MB</p>
+        <input type="file" id="musicFilePicker" accept="audio/*" multiple hidden />
+      </div>
+    </div>
   </main>
 
   <div class="savebar" id="savebar">
     <span class="note" id="savebarNote">Unsaved changes</span>
     <button class="btn ghost" id="discard" type="button">Discard</button>
     <button class="btn" id="save" type="button">Publish changes</button>
+  </div>
+
+  <div class="savebar" id="musicSavebar">
+    <span class="note" id="musicSavebarNote">Unsaved changes</span>
+    <button class="btn ghost" id="musicDiscard" type="button">Discard</button>
+    <button class="btn" id="musicSave" type="button">Publish tracks</button>
   </div>
 </div>
 
@@ -329,6 +427,8 @@ let products = [];
 let baseline = '';
 let saving = false;
 
+let currentTab = 'products';
+
 function uid() {
   return 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
 }
@@ -351,7 +451,7 @@ function isDirty() {
 
 function updateDirtyUI() {
   const dirty = isDirty();
-  savebar.classList.toggle('show', dirty && !saving);
+  savebar.classList.toggle('show', dirty && !saving && currentTab === 'products');
   if (dirty) setStatus('Unsaved changes', 'dirty');
   else setStatus('All changes published', 'saved');
   $('count').textContent = `${products.length} product${products.length === 1 ? '' : 's'}`;
@@ -394,7 +494,6 @@ function makeRow(p, index) {
     <button class="row-delete" data-action="delete" title="Remove product" aria-label="Remove product">×</button>
   `;
 
-  // text field bindings
   row.querySelectorAll('input[data-field], select[data-field]').forEach((el) => {
     el.addEventListener('input', () => {
       const field = el.dataset.field;
@@ -403,7 +502,6 @@ function makeRow(p, index) {
     });
   });
 
-  // availability toggle
   const toggle = row.querySelector('[data-action="toggle-available"]');
   const setAvail = (val) => {
     p.available = val;
@@ -415,14 +513,12 @@ function makeRow(p, index) {
   toggle.addEventListener('click', () => setAvail(!p.available));
   toggle.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setAvail(!p.available); } });
 
-  // delete
   row.querySelector('[data-action="delete"]').addEventListener('click', () => {
     if (!confirm(`Remove "${p.name || 'this product'}" from the site?`)) return;
     products = products.filter(x => x.id !== p.id);
     render();
   });
 
-  // image: click / drop / paste URL (shift-click)
   const thumb = row.querySelector('.thumb');
   thumb.addEventListener('click', (e) => {
     if (e.shiftKey) {
@@ -448,7 +544,6 @@ function makeRow(p, index) {
     if (file && file.type.startsWith('image/')) handleUpload(p, file, thumb);
   });
 
-  // drag-reorder
   row.addEventListener('dragstart', (e) => {
     if (e.target.closest('.thumb') || e.target.closest('input') || e.target.closest('select')) {
       e.preventDefault(); return;
@@ -541,7 +636,6 @@ function addProduct() {
     available: true,
   });
   render();
-  // Focus the new row's name input
   requestAnimationFrame(() => {
     const rows = listEl.querySelectorAll('.row');
     const last = rows[rows.length - 1];
@@ -568,7 +662,6 @@ async function loadProducts() {
 
 async function saveProducts() {
   if (saving) return;
-  // Validate: require name on every product
   const bad = products.find(p => !p.name || !p.name.trim());
   if (bad) { toast('Every product needs a name', 'err'); return; }
 
@@ -600,6 +693,273 @@ function escapeAttr(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// =================== MUSIC ===================
+
+const musicListEl = $('musicList');
+const musicStatusEl = $('musicStatus');
+const musicSavebar = $('musicSavebar');
+const musicSavebarNote = $('musicSavebarNote');
+
+let tracks = [];
+let musicBaseline = '';
+let musicSaving = false;
+
+function setMusicStatus(text, kind = '') {
+  musicStatusEl.textContent = text;
+  musicStatusEl.className = 'status ' + kind;
+}
+
+function isMusicDirty() {
+  return JSON.stringify(tracks) !== musicBaseline;
+}
+
+function updateMusicDirtyUI() {
+  const dirty = isMusicDirty();
+  musicSavebar.classList.toggle('show', dirty && !musicSaving && currentTab === 'music');
+  if (dirty) setMusicStatus('Unsaved changes', 'dirty');
+  else setMusicStatus('All changes published', 'saved');
+  $('musicCount').textContent = `${tracks.length} track${tracks.length === 1 ? '' : 's'}`;
+}
+
+function formatDuration(sec) {
+  if (!sec || sec <= 0) return '—';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function makeMusicRow(track) {
+  const row = document.createElement('div');
+  row.className = 'music-row';
+  row.draggable = true;
+  row.dataset.id = track.id;
+
+  row.innerHTML = `
+    <div class="handle" title="Drag to reorder">⋮⋮</div>
+    <div class="music-icon">♫</div>
+    <div class="field">
+      <label>Title</label>
+      <input class="name" data-field="title" value="${escapeAttr(track.title)}" placeholder="Track title" />
+    </div>
+    <div class="field">
+      <label>Artist</label>
+      <input data-field="artist" value="${escapeAttr(track.artist)}" placeholder="Artist name" />
+    </div>
+    <div class="music-preview">
+      <span class="dur">${formatDuration(track.duration)}</span>
+    </div>
+    <button class="row-delete" data-action="delete" title="Remove track" aria-label="Remove track">×</button>
+  `;
+
+  row.querySelectorAll('input[data-field]').forEach((el) => {
+    el.addEventListener('input', () => {
+      track[el.dataset.field] = el.value;
+      updateMusicDirtyUI();
+    });
+  });
+
+  row.querySelector('[data-action="delete"]').addEventListener('click', () => {
+    if (!confirm(`Remove "${track.title || 'this track'}"?`)) return;
+    tracks = tracks.filter(t => t.id !== track.id);
+    renderMusic();
+  });
+
+  row.addEventListener('dragstart', (e) => {
+    if (e.target.closest('input')) { e.preventDefault(); return; }
+    row.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', track.id);
+  });
+  row.addEventListener('dragend', () => {
+    row.classList.remove('dragging');
+    document.querySelectorAll('.music-row.drag-over').forEach(r => r.classList.remove('drag-over'));
+  });
+  row.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    const dragging = document.querySelector('.music-row.dragging');
+    if (!dragging || dragging === row) return;
+    document.querySelectorAll('.music-row.drag-over').forEach(r => r.classList.remove('drag-over'));
+    row.classList.add('drag-over');
+  });
+  row.addEventListener('drop', (e) => {
+    e.preventDefault();
+    row.classList.remove('drag-over');
+    const sourceId = e.dataTransfer.getData('text/plain');
+    if (!sourceId || sourceId === track.id) return;
+    const from = tracks.findIndex(t => t.id === sourceId);
+    const to = tracks.findIndex(t => t.id === track.id);
+    if (from < 0 || to < 0) return;
+    const [moved] = tracks.splice(from, 1);
+    tracks.splice(to, 0, moved);
+    renderMusic();
+  });
+
+  return row;
+}
+
+function renderMusic() {
+  musicListEl.classList.remove('skeleton');
+  musicListEl.innerHTML = '';
+  if (tracks.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = `
+      <h3>No tracks yet.</h3>
+      <p>Upload your first audio file — it will play on the homepage when visitors tap the sound button.</p>
+    `;
+    musicListEl.appendChild(empty);
+  } else {
+    tracks.forEach(t => musicListEl.appendChild(makeMusicRow(t)));
+  }
+  updateMusicDirtyUI();
+}
+
+async function handleMusicUpload(file) {
+  if (file.size > 15 * 1024 * 1024) {
+    toast('File is larger than 15 MB', 'err');
+    return;
+  }
+  if (!file.type.startsWith('audio/')) {
+    toast('Only audio files are accepted', 'err');
+    return;
+  }
+
+  toast('Uploading ' + file.name + '…', '');
+  try {
+    const res = await fetch('/api/music-file', {
+      method: 'POST',
+      headers: { 'Content-Type': file.type },
+      body: file,
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+
+    const duration = await getAudioDuration(file);
+
+    const title = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+    tracks.push({
+      id: data.id,
+      title,
+      artist: '',
+      url: data.url,
+      duration: Math.round(duration),
+      order: tracks.length,
+    });
+    toast('Uploaded ' + file.name, 'ok');
+    renderMusic();
+  } catch (err) {
+    toast('Upload failed: ' + (err.message || err), 'err');
+  }
+}
+
+function getAudioDuration(file) {
+  return new Promise((resolve) => {
+    const audio = new Audio();
+    audio.addEventListener('loadedmetadata', () => {
+      resolve(isFinite(audio.duration) ? audio.duration : 0);
+      URL.revokeObjectURL(audio.src);
+    });
+    audio.addEventListener('error', () => {
+      resolve(0);
+      URL.revokeObjectURL(audio.src);
+    });
+    audio.src = URL.createObjectURL(file);
+  });
+}
+
+async function loadMusic() {
+  try {
+    setMusicStatus('Loading…', 'saving');
+    const res = await fetch('/api/music');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    tracks = data.tracks || [];
+    musicBaseline = JSON.stringify(tracks);
+    renderMusic();
+    setMusicStatus('All changes published', 'saved');
+  } catch (err) {
+    toast('Failed to load tracks: ' + err.message, 'err');
+    setMusicStatus('Load failed', 'dirty');
+  }
+}
+
+async function saveMusic() {
+  if (musicSaving) return;
+  const bad = tracks.find(t => !t.title || !t.title.trim());
+  if (bad) { toast('Every track needs a title', 'err'); return; }
+
+  musicSaving = true;
+  setMusicStatus('Publishing…', 'saving');
+  musicSavebarNote.textContent = 'Publishing…';
+  $('musicSave').disabled = true;
+  try {
+    const ordered = tracks.map((t, i) => ({ ...t, order: i }));
+    const res = await fetch('/api/music', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tracks: ordered }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    tracks = ordered;
+    musicBaseline = JSON.stringify(tracks);
+    toast('Tracks published', 'ok');
+  } catch (err) {
+    if (err.message?.includes('401')) toast('Session expired — sign in again', 'err');
+    else toast('Save failed: ' + err.message, 'err');
+  } finally {
+    musicSaving = false;
+    $('musicSave').disabled = false;
+    musicSavebarNote.textContent = 'Unsaved changes';
+    updateMusicDirtyUI();
+  }
+}
+
+// Upload zone
+const uploadZone = $('musicUploadZone');
+const filePicker = $('musicFilePicker');
+
+uploadZone.addEventListener('click', () => filePicker.click());
+uploadZone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadZone.classList.add('dragover');
+});
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  const files = [...(e.dataTransfer?.files || [])].filter(f => f.type.startsWith('audio/'));
+  for (const file of files) await handleMusicUpload(file);
+});
+filePicker.addEventListener('change', async () => {
+  const files = [...(filePicker.files || [])];
+  for (const file of files) await handleMusicUpload(file);
+  filePicker.value = '';
+});
+
+// Music buttons
+$('musicSave').addEventListener('click', saveMusic);
+$('musicDiscard').addEventListener('click', () => {
+  if (!confirm('Discard unsaved music changes?')) return;
+  tracks = JSON.parse(musicBaseline || '[]');
+  renderMusic();
+});
+$('musicReload').addEventListener('click', () => {
+  if (isMusicDirty() && !confirm('Reload will discard unsaved changes. Continue?')) return;
+  loadMusic();
+});
+
+// =================== TABS ===================
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    currentTab = tab.dataset.tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + currentTab));
+    savebar.classList.toggle('show', isDirty() && !saving && currentTab === 'products');
+    musicSavebar.classList.toggle('show', isMusicDirty() && !musicSaving && currentTab === 'music');
+  });
+});
+
 // --- AUTH ---
 
 function showApp(user) {
@@ -607,6 +967,7 @@ function showApp(user) {
   app.classList.remove('hidden');
   $('who').textContent = user.email;
   loadProducts();
+  loadMusic();
 }
 
 function showGate() {
@@ -670,9 +1031,10 @@ $('forgotLink').addEventListener('click', async (e) => {
 });
 
 $('logout').addEventListener('click', async () => {
-  if (isDirty() && !confirm('You have unsaved changes. Sign out anyway?')) return;
+  if ((isDirty() || isMusicDirty()) && !confirm('You have unsaved changes. Sign out anyway?')) return;
   await logout();
   products = []; baseline = '';
+  tracks = []; musicBaseline = '';
   showGate();
 });
 
@@ -689,7 +1051,7 @@ $('reload').addEventListener('click', () => {
 });
 
 window.addEventListener('beforeunload', (e) => {
-  if (isDirty()) { e.preventDefault(); e.returnValue = ''; }
+  if (isDirty() || isMusicDirty()) { e.preventDefault(); e.returnValue = ''; }
 });
 
 onAuthChange((event) => {
