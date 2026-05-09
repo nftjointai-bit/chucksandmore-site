@@ -259,6 +259,9 @@
     </div>
     <button id="gateSubmit" type="submit" class="gate-btn">Sign in</button>
     <div id="gateError" class="gate-error" role="alert"></div>
+    <div id="resendRow" class="gate-foot" style="display:none">
+      Email not verified? <a href="#" id="resendLink">Resend confirmation email</a>
+    </div>
     <div class="gate-foot">
       Forgot your password? <a href="#" id="forgotLink">Email me a reset link</a>
     </div>
@@ -311,7 +314,7 @@
 <script type="module">
 import {
   login, logout, getUser, requestPasswordRecovery, handleAuthCallback,
-  onAuthChange, AuthError, MissingIdentityError
+  onAuthChange, acceptInvite, signup, updateUser, AuthError, MissingIdentityError
 } from 'https://esm.sh/@netlify/identity@1?bundle';
 
 const $ = (id) => document.getElementById(id);
@@ -620,10 +623,19 @@ async function bootstrap() {
     if (result?.type === 'recovery') {
       const pw = prompt('Set a new password (min 8 chars):');
       if (pw && pw.length >= 8) {
-        const { updateUser } = await import('https://esm.sh/@netlify/identity@1?bundle');
         await updateUser({ password: pw });
         toast('Password updated', 'ok');
       }
+    } else if (result?.type === 'invite') {
+      const pw = prompt('Welcome! Set a password to activate your account (min 8 chars):');
+      if (pw && pw.length >= 8) {
+        await acceptInvite(result.token, pw);
+        toast('Account activated — you are now signed in', 'ok');
+      } else {
+        toast('You need a password of at least 8 characters to activate your account', 'err');
+      }
+    } else if (result?.type === 'confirmation') {
+      toast('Email confirmed — you are now signed in', 'ok');
     }
   } catch (err) {
     if (err instanceof AuthError) toast(err.message, 'err');
@@ -638,6 +650,7 @@ $('gateForm').addEventListener('submit', async (e) => {
   const submit = $('gateSubmit');
   const errEl = $('gateError');
   errEl.textContent = '';
+  $('resendRow').style.display = 'none';
   submit.disabled = true;
   submit.textContent = 'Signing in…';
   try {
@@ -647,7 +660,13 @@ $('gateForm').addEventListener('submit', async (e) => {
     if (err instanceof MissingIdentityError) {
       errEl.textContent = 'Identity is not enabled yet. Invite an admin from the Netlify dashboard first.';
     } else if (err instanceof AuthError) {
-      errEl.textContent = err.status === 401 ? 'Invalid email or password.' : err.message;
+      const msg = (err.message || '').toLowerCase();
+      if (msg.includes('not confirmed') || msg.includes('not verified') || msg.includes('confirm')) {
+        errEl.textContent = 'Your email is not verified yet. Check your inbox for a confirmation link, or resend it below.';
+        $('resendRow').style.display = '';
+      } else {
+        errEl.textContent = err.status === 401 ? 'Invalid email or password.' : err.message;
+      }
     } else {
       errEl.textContent = err.message || 'Sign-in failed.';
     }
@@ -666,6 +685,26 @@ $('forgotLink').addEventListener('click', async (e) => {
     toast('Reset link sent to ' + email, 'ok');
   } catch (err) {
     toast(err.message || 'Could not send reset link', 'err');
+  }
+});
+
+$('resendLink').addEventListener('click', async (e) => {
+  e.preventDefault();
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  if (!email || !password) {
+    toast('Enter your email and password above, then click resend', 'err');
+    return;
+  }
+  try {
+    await signup(email, password);
+    toast('Confirmation email resent to ' + email + ' — check your inbox', 'ok');
+  } catch (err) {
+    if (err instanceof AuthError && err.message?.toLowerCase().includes('already registered')) {
+      toast('A new confirmation email has been requested. Check your inbox.', 'ok');
+    } else {
+      toast(err.message || 'Could not resend confirmation', 'err');
+    }
   }
 });
 
