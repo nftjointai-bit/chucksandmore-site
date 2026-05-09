@@ -2235,16 +2235,29 @@
 <!-- ============================================================ -->
 <script>
 (function(){
-  // replace existing button to clear old listener
   const oldBtn = document.getElementById('soundToggle');
   if (!oldBtn) return;
   const btn = oldBtn.cloneNode(true);
   oldBtn.parentNode.replaceChild(btn, oldBtn);
 
   let ctx = null, master = null, playing = false, loop = null, step = 0;
+  let customTracks = [], currentTrackIndex = 0, audioEl = null, analyser = null, beatTimer = null;
+  let useCustom = false;
   const BPM = 124;
   const stepMs = 60000 / BPM / 2;
   const bass = [55,0,55,0,65,0,55,73,55,0,65,0,73,0,55,49];
+
+  function ensureCtx(){
+    if (!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0.8;
+      master.connect(ctx.destination);
+    }
+    return true;
+  }
 
   function kick(){
     const t = ctx.currentTime;
@@ -2295,45 +2308,114 @@
     step++;
   }
 
+  // Beat detection from audio analyser
+  function startBeatDetection(){
+    if (!analyser) return;
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    let lastBeat = 0;
+    beatTimer = setInterval(() => {
+      analyser.getByteFrequencyData(dataArray);
+      const bassEnergy = dataArray.slice(0, 8).reduce((a,b) => a+b, 0) / 8;
+      const midEnergy = dataArray.slice(8, 32).reduce((a,b) => a+b, 0) / 24;
+      const now = Date.now();
+      if (bassEnergy > 180 && now - lastBeat > 200){
+        flash('kick');
+        lastBeat = now;
+      }
+      if (midEnergy > 140 && now - lastBeat > 100){
+        flash('bass');
+      }
+    }, 50);
+  }
+
+  function stopBeatDetection(){
+    if (beatTimer) clearInterval(beatTimer);
+    beatTimer = null;
+  }
+
+  // Custom music playback
+  function playCustomTrack(index){
+    if (!customTracks.length) return;
+    currentTrackIndex = index % customTracks.length;
+    const track = customTracks[currentTrackIndex];
+
+    if (!audioEl){
+      audioEl = new Audio();
+      audioEl.crossOrigin = 'anonymous';
+      audioEl.addEventListener('ended', () => {
+        playCustomTrack(currentTrackIndex + 1);
+      });
+    }
+    audioEl.src = track.url;
+    audioEl.play().catch(() => {});
+
+    if (ctx && !analyser){
+      const source = ctx.createMediaElementSource(audioEl);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      analyser.connect(ctx.destination);
+      startBeatDetection();
+    }
+
+    const trackInfo = track.title + (track.artist ? ' · ' + track.artist : '');
+    if (status) status.textContent = trackInfo.toUpperCase();
+    if (bpmEl) bpmEl.textContent = 'TRACK ' + (currentTrackIndex + 1) + ' / ' + customTracks.length;
+  }
+
+  function stopCustom(){
+    if (audioEl){
+      audioEl.pause();
+      audioEl.currentTime = 0;
+    }
+    stopBeatDetection();
+  }
+
+  // Load custom tracks
+  fetch('/api/music')
+    .then(r => r.ok ? r.json() : { tracks: [] })
+    .then(data => {
+      customTracks = (data.tracks || []).filter(t => t.url);
+      useCustom = customTracks.length > 0;
+    })
+    .catch(() => { useCustom = false; });
+
   const label  = btn.querySelector('.sound-label') || btn.querySelector('#soundLabel');
   const status = document.getElementById('audioStatus');
   const bpmEl  = document.getElementById('bpmReadout');
 
   btn.addEventListener('click', async () => {
-    // toggle off
     if (playing){
       playing = false;
-      if (loop) clearInterval(loop);
-      loop = null;
+      if (useCustom) stopCustom();
+      else { if (loop) clearInterval(loop); loop = null; }
       document.body.classList.remove('audio-on','beat','beat-kick','beat-bass');
       if (label) label.textContent = 'Play';
       if (status) status.textContent = 'SYSTEM IDLE';
       if (bpmEl) bpmEl.textContent = '— BPM';
       return;
     }
-    // toggle on — must unlock during this user gesture
     try {
-      if (!ctx){
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC){
-          if (status) status.textContent = 'NO AUDIO API';
-          return;
-        }
-        ctx = new AC();
-        master = ctx.createGain();
-        master.gain.value = 0.8;
-        master.connect(ctx.destination);
+      if (!ensureCtx()){
+        if (status) status.textContent = 'NO AUDIO API';
+        return;
       }
       if (ctx.state !== 'running') await ctx.resume();
-      // play one beat synchronously inside the gesture for iOS unlock
-      step = 0;
-      tick();
-      loop = setInterval(tick, stepMs);
+
+      if (useCustom){
+        currentTrackIndex = 0;
+        playCustomTrack(0);
+      } else {
+        step = 0;
+        tick();
+        loop = setInterval(tick, stepMs);
+        if (status) status.textContent = 'SYSTEM LIVE';
+        if (bpmEl) bpmEl.textContent = BPM + ' BPM · A MIN';
+      }
+
       playing = true;
       document.body.classList.add('audio-on');
       if (label) label.textContent = 'Stop';
-      if (status) status.textContent = 'SYSTEM LIVE';
-      if (bpmEl) bpmEl.textContent = BPM + ' BPM · A MIN';
     } catch(e){
       console.error('Audio start failed:', e);
       if (status) status.textContent = 'AUDIO BLOCKED';
