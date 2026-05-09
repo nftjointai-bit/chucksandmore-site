@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin · Orders · & more</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Fraunces:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F2EDE3;
+    --cream-2:#E8E1D2;
+    --ink:#0D0D0D;
+    --ink-2:#1A1A1A;
+    --coral:#FF4521;
+    --coral-soft:#FF6B47;
+    --butter:#F4D03F;
+    --moss:#3E5A3A;
+    --line:rgba(13,13,13,0.12);
+    --display:'Bricolage Grotesque', system-ui, sans-serif;
+    --serif:'Fraunces', 'Times New Roman', serif;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+  html,body{background:var(--cream);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.5}
+  a{color:inherit}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 28px;border-bottom:1px solid var(--line);
+    background:var(--cream);position:sticky;top:0;z-index:20;
+  }
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand .amp{font-family:var(--serif);font-style:italic;font-size:34px;color:var(--coral);line-height:1}
+  .brand .name{font-weight:600;letter-spacing:-0.01em;font-size:18px}
+  .brand .sub{font-family:var(--mono);font-size:10px;letter-spacing:0.18em;text-transform:uppercase;opacity:0.5;margin-left:10px}
+  .topbar-right{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase}
+  .topbar-right .who{opacity:0.6}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:10px 18px;border-radius:999px;
+    background:var(--ink);color:var(--cream);
+    font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    border:1px solid var(--ink);transition:all .18s ease;
+  }
+  .btn:hover{background:var(--coral);border-color:var(--coral)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+  .btn.sm{padding:7px 12px;font-size:10px}
+
+  .admin-nav{
+    display:flex;gap:4px;padding:0 28px;margin-top:16px;
+  }
+  .admin-nav a{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:10px 16px;border-radius:10px 10px 0 0;
+    font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    color:rgba(13,13,13,0.55);border:1px solid transparent;border-bottom:none;
+    transition:all .15s;text-decoration:none;
+  }
+  .admin-nav a:hover{color:var(--ink);background:rgba(255,255,255,0.4)}
+  .admin-nav a.active{
+    background:#fff;color:var(--ink);
+    border-color:var(--line);
+    font-weight:500;
+  }
+
+  main{max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+
+  h1.page-title{
+    font-family:var(--display);font-weight:600;letter-spacing:-0.02em;
+    font-size:48px;line-height:1;margin-bottom:6px;
+  }
+  h1.page-title em{font-family:var(--serif);font-style:italic;color:var(--coral);font-weight:400}
+  .page-sub{font-family:var(--mono);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;opacity:0.55;margin-bottom:28px}
+
+  .toolbar{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:14px 18px;border:1px solid var(--line);border-radius:14px;
+    background:rgba(255,255,255,0.4);margin-bottom:20px;
+  }
+  .toolbar .count{font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.6;margin-right:auto}
+  .filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+  .filter-pill{
+    padding:6px 12px;border-radius:99px;border:1px solid var(--line);
+    font-family:var(--mono);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;
+    background:transparent;transition:all .15s;cursor:pointer;
+  }
+  .filter-pill:hover{border-color:var(--ink)}
+  .filter-pill.active{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+
+  .order-list{display:flex;flex-direction:column;gap:12px}
+
+  .order-card{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;transition:border-color .15s;
+  }
+  .order-card:hover{border-color:rgba(13,13,13,0.2)}
+
+  .order-header{
+    display:grid;grid-template-columns:80px 1.2fr 1fr 0.8fr 0.6fr 100px;
+    gap:14px;align-items:center;padding:16px 18px;cursor:pointer;
+  }
+
+  .order-id{font-family:var(--mono);font-size:12px;letter-spacing:0.1em;opacity:0.6}
+  .order-customer{font-weight:500;font-size:15px}
+  .order-customer small{display:block;font-weight:400;font-size:12px;opacity:0.55;font-family:var(--mono);letter-spacing:0.05em}
+  .order-product{font-size:14px;opacity:0.7}
+  .order-type{
+    font-family:var(--mono);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+  }
+  .order-date{font-family:var(--mono);font-size:11px;opacity:0.5}
+
+  .status-badge{
+    display:inline-flex;padding:5px 10px;border-radius:99px;
+    font-family:var(--mono);font-size:9px;letter-spacing:0.14em;text-transform:uppercase;
+    font-weight:500;
+  }
+  .status-new{background:rgba(255,69,33,0.12);color:var(--coral)}
+  .status-quoted{background:rgba(244,208,63,0.2);color:#8B6914}
+  .status-approved{background:rgba(62,90,58,0.12);color:var(--moss)}
+  .status-in-progress{background:rgba(58,74,107,0.12);color:#3A4A6B}
+  .status-shipped{background:rgba(62,90,58,0.2);color:var(--moss)}
+  .status-completed{background:rgba(62,90,58,0.25);color:var(--moss)}
+  .status-cancelled{background:rgba(13,13,13,0.08);color:rgba(13,13,13,0.45)}
+
+  .order-detail{
+    display:none;padding:0 18px 18px;
+    border-top:1px solid var(--line);
+  }
+  .order-card.expanded .order-detail{display:block}
+
+  .detail-grid{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;
+    padding:18px 0;
+  }
+  .detail-group{margin-bottom:4px}
+  .detail-label{
+    font-family:var(--mono);font-size:9px;letter-spacing:0.16em;
+    text-transform:uppercase;opacity:0.4;margin-bottom:3px;
+  }
+  .detail-value{font-size:14px}
+
+  .admin-actions{
+    display:flex;gap:12px;align-items:flex-end;
+    padding-top:16px;border-top:1px solid var(--line);margin-top:8px;
+  }
+  .admin-actions .field{display:flex;flex-direction:column;gap:4px}
+  .admin-actions .field label{font-family:var(--mono);font-size:9px;letter-spacing:0.16em;text-transform:uppercase;opacity:0.4}
+  .admin-actions .field select,
+  .admin-actions .field textarea{
+    padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+    background:var(--cream);font-family:inherit;font-size:13px;
+  }
+  .admin-actions .field select:focus,
+  .admin-actions .field textarea:focus{outline:none;border-color:var(--ink);background:#fff}
+  .admin-actions .field textarea{min-height:60px;resize:vertical;width:300px}
+
+  .empty-state{
+    padding:64px 24px;text-align:center;border:1px dashed var(--line);border-radius:18px;
+    background:rgba(255,255,255,0.4);
+  }
+  .empty-state h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:28px;color:var(--coral);margin-bottom:8px}
+  .empty-state p{opacity:0.65;max-width:440px;margin:0 auto}
+
+  .skeleton{display:flex;flex-direction:column;gap:12px}
+  .skeleton .sk-row{height:80px;border-radius:14px;background:linear-gradient(90deg,rgba(13,13,13,0.04) 0%,rgba(13,13,13,0.08) 50%,rgba(13,13,13,0.04) 100%);background-size:200% 100%;animation:shimmer 1.2s infinite linear}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  .toast{
+    position:fixed;top:84px;right:28px;padding:12px 18px;border-radius:10px;
+    font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    transform:translateX(120%);transition:transform .25s ease;z-index:30;
+    background:var(--ink);color:var(--cream);box-shadow:0 6px 24px rgba(0,0,0,0.15);
+  }
+  .toast.show{transform:translateX(0)}
+  .toast.err{background:var(--coral)}
+  .toast.ok{background:var(--moss)}
+
+  /* LOGIN GATE */
+  .gate{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+  .gate-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:40px 36px}
+  .gate-card .amp{font-family:var(--serif);font-style:italic;font-size:64px;color:var(--coral);line-height:1;margin-bottom:8px}
+  .gate-card h2{font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:28px;margin-bottom:4px}
+  .gate-card h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--coral)}
+  .gate-card p{font-size:13px;opacity:0.65;margin-bottom:28px}
+  .gate-field{margin-bottom:14px}
+  .gate-field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;opacity:0.5;margin-bottom:6px}
+  .gate-field input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--cream);font-size:15px;font-family:inherit}
+  .gate-field input:focus{outline:none;border-color:var(--ink);background:#fff}
+  .gate-btn{width:100%;padding:13px;border-radius:999px;background:var(--ink);color:var(--cream);font-family:var(--mono);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;margin-top:10px;transition:background .18s ease}
+  .gate-btn:hover{background:var(--coral)}
+  .gate-btn[disabled]{opacity:0.5;cursor:not-allowed}
+  .gate-error{color:var(--coral);font-family:var(--mono);font-size:11px;margin-top:12px;min-height:1em}
+
+  .hidden{display:none !important}
+
+  @media (max-width:900px){
+    .order-header{grid-template-columns:1fr 1fr;gap:8px;padding:14px}
+    .order-id{grid-column:1/-1}
+    .detail-grid{grid-template-columns:1fr}
+    main{padding:24px 16px 100px}
+    h1.page-title{font-size:36px}
+    .admin-actions{flex-direction:column;align-items:stretch}
+    .admin-actions .field textarea{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN GATE -->
+<div id="gate" class="gate hidden">
+  <form id="gateForm" class="gate-card">
+    <div class="amp">&</div>
+    <h2>Studio <em>sign-in</em></h2>
+    <p>Enter your admin credentials to manage custom orders.</p>
+    <div class="gate-field">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required />
+    </div>
+    <div class="gate-field">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+    </div>
+    <button id="gateSubmit" type="submit" class="gate-btn">Sign in</button>
+    <div id="gateError" class="gate-error" role="alert"></div>
+  </form>
+</div>
+
+<!-- ADMIN APP -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <span class="amp">&</span>
+      <span class="name">more</span>
+      <span class="sub">Admin · Orders</span>
+    </div>
+    <div class="topbar-right">
+      <span class="who" id="who"></span>
+      <a class="btn ghost sm" href="/" target="_blank" rel="noopener">View site ↗</a>
+      <button class="btn ghost sm" id="logout">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="admin-nav">
+    <a href="/admin.html">Products</a>
+    <a href="/admin-orders.html" class="active">Orders</a>
+  </nav>
+
+  <main>
+    <h1 class="page-title">Custom <em>orders.</em></h1>
+    <div class="page-sub">Manage incoming custom shirt requests</div>
+
+    <div class="toolbar">
+      <div class="count" id="count">— orders</div>
+      <div class="filter-pills" id="filters">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill" data-filter="new">New</button>
+        <button class="filter-pill" data-filter="quoted">Quoted</button>
+        <button class="filter-pill" data-filter="approved">Approved</button>
+        <button class="filter-pill" data-filter="in-progress">In Progress</button>
+        <button class="filter-pill" data-filter="shipped">Shipped</button>
+        <button class="filter-pill" data-filter="completed">Completed</button>
+        <button class="filter-pill" data-filter="cancelled">Cancelled</button>
+      </div>
+      <button class="btn ghost sm" id="reload">Reload</button>
+    </div>
+
+    <div id="orderList" class="order-list skeleton">
+      <div class="sk-row"></div>
+      <div class="sk-row"></div>
+      <div class="sk-row"></div>
+    </div>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import {
+  login, logout, getUser, handleAuthCallback,
+  onAuthChange, AuthError, MissingIdentityError
+} from 'https://esm.sh/@netlify/identity@1?bundle';
+
+const $ = (id) => document.getElementById(id);
+const gate = $('gate');
+const app = $('app');
+const orderListEl = $('orderList');
+const toastEl = $('toast');
+
+let orders = [];
+let currentFilter = 'all';
+
+function toast(msg, kind = '') {
+  toastEl.textContent = msg;
+  toastEl.className = 'toast show ' + kind;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { toastEl.className = 'toast ' + kind; }, 2800);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+const TYPE_LABELS = {embroidery:'Embroidery', dtg:'DTG Print', 'screen-print':'Screen Print'};
+const PLACEMENT_LABELS = {
+  'front-center':'Front Center','back-center':'Back Center',
+  'left-chest':'Left Chest','right-chest':'Right Chest',
+  'left-sleeve':'Left Sleeve','right-sleeve':'Right Sleeve'
+};
+const STATUSES = ['new','quoted','approved','in-progress','shipped','completed','cancelled'];
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+function filteredOrders() {
+  if (currentFilter === 'all') return orders;
+  return orders.filter(o => o.status === currentFilter);
+}
+
+function render() {
+  const items = filteredOrders();
+  orderListEl.classList.remove('skeleton');
+
+  $('count').textContent = `${items.length} order${items.length === 1 ? '' : 's'}${currentFilter !== 'all' ? ` (${currentFilter})` : ''}`;
+
+  if (items.length === 0) {
+    orderListEl.innerHTML = `
+      <div class="empty-state">
+        <h3>No orders ${currentFilter !== 'all' ? 'with status "' + currentFilter + '"' : 'yet'}.</h3>
+        <p>${currentFilter !== 'all' ? 'Try a different filter.' : 'Custom orders from the studio page will appear here.'}</p>
+      </div>`;
+    return;
+  }
+
+  orderListEl.innerHTML = items.map(o => `
+    <div class="order-card" data-id="${o.id}">
+      <div class="order-header" onclick="this.parentElement.classList.toggle('expanded')">
+        <div class="order-id">#${o.id}</div>
+        <div class="order-customer">
+          ${esc(o.customerName)}
+          <small>${esc(o.customerEmail)}</small>
+        </div>
+        <div class="order-product">${esc(o.productName || 'Own garment')}</div>
+        <div class="order-type">${esc(TYPE_LABELS[o.customType] || o.customType)}</div>
+        <div><span class="status-badge status-${o.status}">${esc(o.status)}</span></div>
+        <div class="order-date">${formatDate(o.createdAt)}</div>
+      </div>
+      <div class="order-detail">
+        <div class="detail-grid">
+          <div>
+            <div class="detail-group"><div class="detail-label">Product</div><div class="detail-value">${esc(o.productName || 'Customer\'s own garment')}</div></div>
+            <div class="detail-group"><div class="detail-label">Method</div><div class="detail-value">${esc(TYPE_LABELS[o.customType] || o.customType)}</div></div>
+            <div class="detail-group"><div class="detail-label">Placement</div><div class="detail-value">${esc(PLACEMENT_LABELS[o.placementArea] || o.placementArea)}</div></div>
+            <div class="detail-group"><div class="detail-label">Thread / Ink</div><div class="detail-value">${o.threadColor ? `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${esc(o.threadColor)};vertical-align:middle;border:1px solid var(--line)"></span> ${esc(o.threadColor)}` : '—'}</div></div>
+          </div>
+          <div>
+            <div class="detail-group"><div class="detail-label">Design Text</div><div class="detail-value">${esc(o.designText || '—')}</div></div>
+            <div class="detail-group"><div class="detail-label">Design Notes</div><div class="detail-value" style="white-space:pre-wrap">${esc(o.designNotes || '—')}</div></div>
+            <div class="detail-group"><div class="detail-label">Quantity</div><div class="detail-value">${o.quantity}</div></div>
+          </div>
+          <div>
+            <div class="detail-group"><div class="detail-label">Customer</div><div class="detail-value">${esc(o.customerName)}</div></div>
+            <div class="detail-group"><div class="detail-label">Email</div><div class="detail-value"><a href="mailto:${esc(o.customerEmail)}" style="color:var(--coral)">${esc(o.customerEmail)}</a></div></div>
+            <div class="detail-group"><div class="detail-label">Phone</div><div class="detail-value">${esc(o.customerPhone || '—')}</div></div>
+            <div class="detail-group"><div class="detail-label">Submitted</div><div class="detail-value">${formatDate(o.createdAt)}</div></div>
+          </div>
+        </div>
+        <div class="admin-actions">
+          <div class="field">
+            <label>Update Status</label>
+            <select data-order-id="${o.id}" class="status-select">
+              ${STATUSES.map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field" style="flex:1">
+            <label>Admin Notes</label>
+            <textarea data-order-id="${o.id}" class="notes-input" placeholder="Internal notes…">${esc(o.adminNotes || '')}</textarea>
+          </div>
+          <button class="btn sm save-order-btn" data-order-id="${o.id}">Save</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  orderListEl.querySelectorAll('.save-order-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.orderId;
+      const card = btn.closest('.order-card');
+      const status = card.querySelector('.status-select').value;
+      const adminNotes = card.querySelector('.notes-input').value;
+      updateOrder(id, status, adminNotes);
+    });
+  });
+}
+
+async function loadOrders() {
+  try {
+    const res = await fetch('/api/custom-orders');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    orders = data.orders || [];
+    render();
+  } catch (err) {
+    toast('Failed to load orders: ' + err.message, 'err');
+    orderListEl.classList.remove('skeleton');
+  }
+}
+
+async function updateOrder(id, status, adminNotes) {
+  try {
+    const res = await fetch(`/api/custom-orders/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, adminNotes }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const order = orders.find(o => String(o.id) === String(id));
+    if (order) {
+      order.status = status;
+      order.adminNotes = adminNotes;
+    }
+    render();
+    toast('Order #' + id + ' updated', 'ok');
+  } catch (err) {
+    toast('Update failed: ' + err.message, 'err');
+  }
+}
+
+// Filters
+$('filters').querySelectorAll('.filter-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    $('filters').querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    currentFilter = pill.dataset.filter;
+    render();
+  });
+});
+
+$('reload').addEventListener('click', loadOrders);
+
+// ---- AUTH ----
+function showApp(user) {
+  gate.classList.add('hidden');
+  app.classList.remove('hidden');
+  $('who').textContent = user.email;
+  loadOrders();
+}
+
+function showGate() {
+  app.classList.add('hidden');
+  gate.classList.remove('hidden');
+}
+
+async function bootstrap() {
+  try { await handleAuthCallback(); } catch {}
+  const user = await getUser().catch(() => null);
+  if (user) showApp(user); else showGate();
+}
+
+$('gateForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const submit = $('gateSubmit');
+  const errEl = $('gateError');
+  errEl.textContent = '';
+  submit.disabled = true;
+  submit.textContent = 'Signing in…';
+  try {
+    const user = await login($('email').value.trim(), $('password').value);
+    showApp(user);
+  } catch (err) {
+    if (err instanceof MissingIdentityError) {
+      errEl.textContent = 'Identity is not enabled yet. Invite an admin from the Netlify dashboard first.';
+    } else if (err instanceof AuthError) {
+      errEl.textContent = err.status === 401 ? 'Invalid email or password.' : err.message;
+    } else {
+      errEl.textContent = err.message || 'Sign-in failed.';
+    }
+  } finally {
+    submit.disabled = false;
+    submit.textContent = 'Sign in';
+  }
+});
+
+$('logout').addEventListener('click', async () => {
+  await logout();
+  orders = [];
+  showGate();
+});
+
+onAuthChange((event) => {
+  if (event === 'logout') showGate();
+});
+
+bootstrap();
+</script>
+</body>
+</html>

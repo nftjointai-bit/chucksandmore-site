@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Custom Studio · & more — Design Your Piece</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500;1,9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F2EDE3;
+    --cream-2:#E8E1D2;
+    --ink:#0D0D0D;
+    --ink-2:#1A1A1A;
+    --coral:#FF4521;
+    --coral-soft:#FF6B47;
+    --butter:#F4D03F;
+    --moss:#3E5A3A;
+    --line:rgba(13,13,13,0.12);
+    --line-light:rgba(242,237,227,0.15);
+    --display:'Bricolage Grotesque', system-ui, sans-serif;
+    --serif:'Fraunces', 'Times New Roman', serif;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--cream);color:var(--ink);
+    font-family:var(--display);font-size:16px;line-height:1.5;
+  }
+  ::selection{background:var(--coral);color:var(--cream)}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  img{display:block;max-width:100%;height:auto}
+  input,select,textarea{font-family:inherit;font-size:15px;color:inherit}
+
+  /* NAV */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(242,237,227,0.85);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--line);
+    padding:18px 32px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .logo{
+    font-family:var(--display);font-weight:600;font-size:24px;
+    letter-spacing:-0.04em;display:flex;align-items:baseline;gap:6px;line-height:1;
+  }
+  .logo .amp{
+    font-family:var(--serif);font-style:italic;font-weight:500;
+    font-size:38px;color:var(--coral);transform:translateY(4px);display:inline-block;
+    transition:transform .4s cubic-bezier(.4,0,.2,1);
+  }
+  .logo:hover .amp{transform:translateY(4px) rotate(15deg) scale(1.1)}
+  .logo sup{
+    font-family:var(--mono);font-size:9px;color:var(--ink);opacity:0.5;
+    letter-spacing:0.2em;font-weight:400;margin-left:6px;
+  }
+  .nav-links{display:flex;gap:24px;align-items:center;font-size:14px;font-weight:500}
+  .nav-links a{
+    font-family:var(--mono);font-size:11px;letter-spacing:0.14em;
+    text-transform:uppercase;opacity:0.7;transition:opacity .2s, color .2s;
+  }
+  .nav-links a:hover{opacity:1;color:var(--coral)}
+
+  /* PAGE LAYOUT */
+  .page{max-width:1200px;margin:0 auto;padding:48px 32px 120px}
+
+  /* HEADER */
+  .page-header{margin-bottom:48px;position:relative}
+  .page-label{
+    font-family:var(--mono);font-size:11px;letter-spacing:0.22em;
+    text-transform:uppercase;color:var(--coral);
+    display:flex;align-items:center;gap:10px;margin-bottom:18px;
+  }
+  .page-label::before{content:'';width:32px;height:1px;background:var(--coral)}
+  .page-title{
+    font-family:var(--display);font-weight:500;
+    font-size:clamp(44px, 6vw, 80px);line-height:0.92;letter-spacing:-0.045em;
+    margin-bottom:12px;
+  }
+  .page-title em{font-family:var(--serif);font-style:italic;color:var(--coral);font-weight:400}
+  .page-sub{
+    font-size:16px;line-height:1.6;color:var(--ink);opacity:0.7;max-width:520px;
+  }
+
+  /* STEPPER */
+  .stepper{
+    display:flex;gap:0;margin-bottom:40px;
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    background:rgba(255,255,255,0.4);
+  }
+  .step-tab{
+    flex:1;padding:16px 20px;text-align:center;
+    font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    border-right:1px solid var(--line);
+    color:rgba(13,13,13,0.45);transition:all .25s;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .step-tab:last-child{border-right:none}
+  .step-tab.active{background:var(--ink);color:var(--cream)}
+  .step-tab.done{color:var(--moss)}
+  .step-tab .num{
+    width:22px;height:22px;border-radius:50%;
+    background:rgba(13,13,13,0.08);
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:600;
+  }
+  .step-tab.active .num{background:var(--coral);color:var(--cream)}
+  .step-tab.done .num{background:var(--moss);color:var(--cream)}
+
+  /* PANELS */
+  .panel{display:none}
+  .panel.active{display:block}
+
+  /* GARMENT PICKER */
+  .garment-grid{
+    display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
+    gap:14px;margin-bottom:24px;
+  }
+  .garment-card{
+    border:2px solid var(--line);border-radius:12px;overflow:hidden;
+    background:#fff;cursor:pointer;transition:border-color .2s, box-shadow .2s, transform .15s;
+  }
+  .garment-card:hover{border-color:rgba(13,13,13,0.3);transform:translateY(-2px)}
+  .garment-card.selected{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,69,33,0.15)}
+  .garment-card img{
+    width:100%;aspect-ratio:4/5;object-fit:cover;
+    background:var(--cream-2);
+  }
+  .garment-card .info{padding:12px 14px}
+  .garment-card .gname{font-weight:500;font-size:15px;letter-spacing:-0.01em;margin-bottom:2px}
+  .garment-card .gmeta{
+    font-family:var(--mono);font-size:10px;letter-spacing:0.14em;
+    text-transform:uppercase;color:var(--ink);opacity:0.55;
+  }
+  .garment-card .gprice{font-weight:600;font-size:14px;margin-top:4px}
+  .garment-card .check{
+    display:none;position:absolute;top:10px;right:10px;
+    width:26px;height:26px;border-radius:50%;
+    background:var(--coral);color:var(--cream);
+    align-items:center;justify-content:center;font-size:14px;
+  }
+  .garment-card.selected .check{display:flex}
+  .garment-card{position:relative}
+
+  .own-garment{
+    border:2px dashed rgba(13,13,13,0.25);border-radius:12px;
+    padding:28px;text-align:center;cursor:pointer;transition:all .2s;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:8px;min-height:160px;
+  }
+  .own-garment:hover{border-color:var(--ink);background:rgba(13,13,13,0.02)}
+  .own-garment.selected{border-color:var(--coral);border-style:solid;background:rgba(255,69,33,0.04)}
+  .own-garment .icon{font-size:32px;opacity:0.5}
+  .own-garment .label{
+    font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    opacity:0.6;
+  }
+
+  /* DESIGN FORM */
+  .form-section{margin-bottom:32px}
+  .form-label{
+    font-family:var(--mono);font-size:10px;letter-spacing:0.18em;
+    text-transform:uppercase;opacity:0.5;margin-bottom:8px;display:block;
+  }
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .form-field{margin-bottom:20px}
+  .form-field input,
+  .form-field select,
+  .form-field textarea{
+    width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+    background:var(--cream);transition:border-color .15s, background .15s;
+  }
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus{outline:none;border-color:var(--ink);background:#fff}
+  .form-field textarea{min-height:100px;resize:vertical;line-height:1.5}
+  .form-field .hint{font-size:12px;opacity:0.5;margin-top:4px}
+
+  /* RADIO CARDS */
+  .radio-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .radio-card{
+    border:2px solid var(--line);border-radius:12px;padding:18px 16px;
+    cursor:pointer;transition:all .2s;text-align:center;background:#fff;
+  }
+  .radio-card:hover{border-color:rgba(13,13,13,0.3)}
+  .radio-card.selected{border-color:var(--coral);background:rgba(255,69,33,0.04)}
+  .radio-card .rc-icon{font-size:28px;margin-bottom:8px}
+  .radio-card .rc-title{font-weight:600;font-size:15px;letter-spacing:-0.01em;margin-bottom:4px}
+  .radio-card .rc-desc{
+    font-size:12px;opacity:0.6;line-height:1.4;
+  }
+
+  .placement-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .placement-card{
+    border:2px solid var(--line);border-radius:10px;padding:14px 12px;
+    cursor:pointer;transition:all .2s;text-align:center;background:#fff;
+    font-family:var(--mono);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;
+  }
+  .placement-card:hover{border-color:rgba(13,13,13,0.3)}
+  .placement-card.selected{border-color:var(--coral);background:rgba(255,69,33,0.04);color:var(--coral)}
+
+  /* COLOR PICKER */
+  .color-grid{display:flex;flex-wrap:wrap;gap:10px}
+  .color-dot{
+    width:36px;height:36px;border-radius:50%;
+    border:2px solid transparent;cursor:pointer;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .color-dot:hover{transform:scale(1.15)}
+  .color-dot.selected{
+    box-shadow:0 0 0 2px var(--cream), 0 0 0 4px var(--ink);
+    transform:scale(1.1);
+  }
+
+  /* PREVIEW CARD */
+  .preview-card{
+    background:#fff;border:1px solid var(--line);border-radius:16px;
+    padding:32px;position:sticky;top:100px;
+  }
+  .preview-title{
+    font-family:var(--mono);font-size:11px;letter-spacing:0.18em;
+    text-transform:uppercase;color:var(--coral);margin-bottom:20px;
+  }
+  .preview-visual{
+    aspect-ratio:1;background:var(--cream-2);border-radius:12px;
+    margin-bottom:24px;overflow:hidden;position:relative;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .preview-visual img{width:100%;height:100%;object-fit:cover}
+  .preview-visual .placement-indicator{
+    position:absolute;
+    border:2px dashed var(--coral);border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-style:italic;font-weight:500;
+    color:var(--coral);padding:8px;text-align:center;
+    transition:all .3s;word-break:break-word;
+    background:rgba(255,69,33,0.06);
+  }
+  .preview-detail{margin-bottom:12px}
+  .preview-detail .pd-label{
+    font-family:var(--mono);font-size:9px;letter-spacing:0.16em;
+    text-transform:uppercase;opacity:0.4;margin-bottom:2px;
+  }
+  .preview-detail .pd-value{font-weight:500;font-size:15px}
+  .preview-detail .pd-value.empty{opacity:0.35;font-style:italic;font-weight:400}
+  .preview-divider{height:1px;background:var(--line);margin:16px 0}
+
+  /* LAYOUT */
+  .two-col{display:grid;grid-template-columns:1.2fr 0.8fr;gap:48px;align-items:start}
+
+  /* BUTTONS */
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:16px 24px;border:1px solid var(--ink);border-radius:99px;
+    font-size:13px;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;
+    transition:all .3s;font-family:var(--display);
+  }
+  .btn:hover{background:var(--coral);color:var(--cream);border-color:var(--coral)}
+  .btn-primary{background:var(--ink);color:var(--cream)}
+  .btn-primary:hover{background:var(--coral);border-color:var(--coral)}
+  .btn-coral{background:var(--coral);color:var(--cream);border-color:var(--coral)}
+  .btn-coral:hover{background:var(--ink);border-color:var(--ink)}
+  .btn[disabled]{opacity:0.4;cursor:not-allowed;pointer-events:none}
+  .btn .arrow{transition:transform .35s;display:inline-block}
+  .btn:hover .arrow{transform:translateX(6px)}
+  .btn-group{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+
+  /* CONFIRMATION */
+  .confirmation{
+    text-align:center;padding:80px 32px;
+    max-width:600px;margin:0 auto;
+  }
+  .conf-icon{
+    font-size:64px;margin-bottom:24px;
+    animation:popIn .5s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes popIn{
+    0%{transform:scale(0);opacity:0}
+    60%{transform:scale(1.2)}
+    100%{transform:scale(1);opacity:1}
+  }
+  .conf-title{
+    font-family:var(--display);font-weight:500;
+    font-size:clamp(36px, 5vw, 56px);line-height:0.95;letter-spacing:-0.04em;
+    margin-bottom:16px;
+  }
+  .conf-title em{font-family:var(--serif);font-style:italic;color:var(--coral);font-weight:400}
+  .conf-text{font-size:16px;opacity:0.7;line-height:1.6;margin-bottom:12px}
+  .conf-id{
+    font-family:var(--mono);font-size:13px;letter-spacing:0.1em;
+    background:rgba(13,13,13,0.06);padding:10px 18px;
+    border-radius:8px;display:inline-block;margin:16px 0 32px;
+  }
+
+  /* TOAST */
+  .toast{
+    position:fixed;top:84px;right:28px;padding:12px 18px;border-radius:10px;
+    font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    transform:translateX(120%);transition:transform .25s ease;z-index:60;
+    background:var(--ink);color:var(--cream);box-shadow:0 6px 24px rgba(0,0,0,0.15);
+  }
+  .toast.show{transform:translateX(0)}
+  .toast.err{background:var(--coral)}
+  .toast.ok{background:var(--moss)}
+
+  /* RESPONSIVE */
+  @media (max-width: 900px){
+    nav{padding:14px 16px}
+    .page{padding:32px 18px 100px}
+    .page-title{font-size:clamp(36px, 10vw, 56px)}
+    .two-col{grid-template-columns:1fr;gap:32px}
+    .preview-card{position:static}
+    .stepper{flex-direction:column}
+    .step-tab{border-right:none;border-bottom:1px solid var(--line);padding:12px 16px}
+    .step-tab:last-child{border-bottom:none}
+    .radio-cards{grid-template-columns:1fr}
+    .placement-cards{grid-template-columns:repeat(2,1fr)}
+    .garment-grid{grid-template-columns:repeat(2,1fr)}
+    .form-row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="logo"><span class="amp">&</span> more <sup>CALIFORNIA · EST 2014</sup></a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/#shop">Shop</a>
+    <a href="/#custom">Custom</a>
+    <a href="/#atelier">Atelier</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-label">Custom Studio</div>
+    <h1 class="page-title">Design your <em>custom piece.</em></h1>
+    <p class="page-sub">Pick a garment, tell us what you want on it, and we'll handle the rest. Embroidery, DTG, or screen print — single pieces or runs of 500.</p>
+  </div>
+
+  <!-- STEPPER -->
+  <div class="stepper" id="stepper">
+    <div class="step-tab active" data-step="1"><span class="num">1</span> Pick a Base</div>
+    <div class="step-tab" data-step="2"><span class="num">2</span> Design</div>
+    <div class="step-tab" data-step="3"><span class="num">3</span> Details</div>
+    <div class="step-tab" data-step="4"><span class="num">4</span> Review</div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <!-- STEP 1: GARMENT -->
+      <div class="panel active" id="panel1">
+        <h2 style="font-weight:500;font-size:28px;letter-spacing:-0.02em;margin-bottom:6px">Choose your garment</h2>
+        <p style="opacity:0.6;margin-bottom:24px;font-size:14px">Pick from our catalogue or send in your own piece.</p>
+
+        <div class="garment-grid" id="garmentGrid">
+          <div class="garment-card" style="display:flex;align-items:center;justify-content:center;min-height:200px;opacity:0.5">
+            <span style="font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase">Loading products...</span>
+          </div>
+        </div>
+
+        <div class="own-garment" id="ownGarment">
+          <div class="icon">📦</div>
+          <div class="label">Send in your own garment</div>
+          <div style="font-size:12px;opacity:0.5">We'll embroider or print on any piece you mail to us</div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="toStep2" disabled>
+            <span>Next: Design It</span> <span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: DESIGN -->
+      <div class="panel" id="panel2">
+        <h2 style="font-weight:500;font-size:28px;letter-spacing:-0.02em;margin-bottom:6px">Customise your piece</h2>
+        <p style="opacity:0.6;margin-bottom:28px;font-size:14px">Choose your method, placement, and design.</p>
+
+        <div class="form-section">
+          <div class="form-label">Customisation Method</div>
+          <div class="radio-cards" id="typeCards">
+            <div class="radio-card" data-value="embroidery">
+              <div class="rc-icon">🪡</div>
+              <div class="rc-title">Embroidery</div>
+              <div class="rc-desc">Thread-stitched for a premium, textured finish that lasts.</div>
+            </div>
+            <div class="radio-card" data-value="dtg">
+              <div class="rc-icon">🎨</div>
+              <div class="rc-title">DTG Print</div>
+              <div class="rc-desc">Full-colour digital print — ideal for photos and complex art.</div>
+            </div>
+            <div class="radio-card" data-value="screen-print">
+              <div class="rc-icon">🖌️</div>
+              <div class="rc-title">Screen Print</div>
+              <div class="rc-desc">Bold, vibrant ink for large runs and simple graphics.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">Placement</div>
+          <div class="placement-cards" id="placementCards">
+            <div class="placement-card" data-value="front-center">Front Center</div>
+            <div class="placement-card" data-value="back-center">Back Center</div>
+            <div class="placement-card" data-value="left-chest">Left Chest</div>
+            <div class="placement-card" data-value="right-chest">Right Chest</div>
+            <div class="placement-card" data-value="left-sleeve">Left Sleeve</div>
+            <div class="placement-card" data-value="right-sleeve">Right Sleeve</div>
+          </div>
+        </div>
+
+        <div class="form-section" id="threadSection">
+          <div class="form-label">Thread / Ink Colour</div>
+          <div class="color-grid" id="colorGrid">
+            <div class="color-dot" style="background:#FF4521" data-color="#FF4521" title="Coral"></div>
+            <div class="color-dot" style="background:#0D0D0D" data-color="#0D0D0D" title="Black"></div>
+            <div class="color-dot" style="background:#F2EDE3;border-color:var(--line)" data-color="#F2EDE3" title="Cream"></div>
+            <div class="color-dot" style="background:#FFFFFF;border-color:var(--line)" data-color="#FFFFFF" title="White"></div>
+            <div class="color-dot" style="background:#F4D03F" data-color="#F4D03F" title="Butter"></div>
+            <div class="color-dot" style="background:#3E5A3A" data-color="#3E5A3A" title="Moss"></div>
+            <div class="color-dot" style="background:#3A4A6B" data-color="#3A4A6B" title="Navy"></div>
+            <div class="color-dot" style="background:#7A1F2B" data-color="#7A1F2B" title="Burgundy"></div>
+            <div class="color-dot" style="background:#D4A5A5" data-color="#D4A5A5" title="Blush"></div>
+            <div class="color-dot" style="background:#C4956A" data-color="#C4956A" title="Camel"></div>
+            <div class="color-dot" style="background:#6B4F3A" data-color="#6B4F3A" title="Espresso"></div>
+            <div class="color-dot" style="background:#8B9DA5" data-color="#8B9DA5" title="Slate"></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-field">
+            <label class="form-label" for="designText">Text to embroider / print</label>
+            <input id="designText" type="text" placeholder='e.g. "& more", a name, initials, a motto…' maxlength="500" />
+            <div class="hint">Leave blank if uploading artwork only</div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="designNotes">Design notes / description</label>
+            <textarea id="designNotes" placeholder="Describe your vision: font style, logo details, sizing, reference images, or any special requests…" maxlength="2000"></textarea>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn" id="backStep1"><span>← Back</span></button>
+          <button class="btn btn-primary" id="toStep3" disabled>
+            <span>Next: Your Details</span> <span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: CONTACT -->
+      <div class="panel" id="panel3">
+        <h2 style="font-weight:500;font-size:28px;letter-spacing:-0.02em;margin-bottom:6px">Your details</h2>
+        <p style="opacity:0.6;margin-bottom:28px;font-size:14px">We'll use this to send your quote and proof.</p>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="custName">Full Name *</label>
+            <input id="custName" type="text" placeholder="Your name" required maxlength="200" />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="custEmail">Email *</label>
+            <input id="custEmail" type="email" placeholder="you@email.com" required maxlength="200" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="custPhone">Phone (optional)</label>
+            <input id="custPhone" type="tel" placeholder="+1 (555) 000-0000" maxlength="30" />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="quantity">Quantity *</label>
+            <input id="quantity" type="number" min="1" max="10000" value="1" />
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn" id="backStep2"><span>← Back</span></button>
+          <button class="btn btn-primary" id="toStep4" disabled>
+            <span>Next: Review</span> <span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: REVIEW -->
+      <div class="panel" id="panel4">
+        <h2 style="font-weight:500;font-size:28px;letter-spacing:-0.02em;margin-bottom:6px">Review & submit</h2>
+        <p style="opacity:0.6;margin-bottom:28px;font-size:14px">Double-check everything below, then submit your request. We'll reply within 24 hours with a quote and digital proof.</p>
+
+        <div id="reviewSummary" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:24px"></div>
+
+        <div class="btn-group">
+          <button class="btn" id="backStep3"><span>← Back</span></button>
+          <button class="btn btn-coral" id="submitOrder">
+            <span>Submit Custom Order</span> <span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CONFIRMATION -->
+      <div class="panel" id="panelDone">
+        <div class="confirmation">
+          <div class="conf-icon">✓</div>
+          <h2 class="conf-title">Order <em>received.</em></h2>
+          <p class="conf-text">We've got your custom request and will reply within 24 hours with a detailed quote and digital proof for your approval.</p>
+          <div class="conf-id" id="confOrderId"></div>
+          <p class="conf-text">Check your inbox — a confirmation has been noted under your email. If you don't hear from us, reach out at the studio.</p>
+          <div class="btn-group" style="justify-content:center">
+            <a href="/" class="btn"><span>Back to Home</span></a>
+            <button class="btn btn-primary" id="newOrder"><span>Start Another</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE PREVIEW SIDEBAR -->
+    <div>
+      <div class="preview-card" id="previewCard">
+        <div class="preview-title">— Live Preview —</div>
+        <div class="preview-visual" id="previewVisual">
+          <span style="font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.35">Select a garment</span>
+        </div>
+        <div class="preview-detail"><div class="pd-label">Garment</div><div class="pd-value empty" id="pvGarment">Not selected</div></div>
+        <div class="preview-divider"></div>
+        <div class="preview-detail"><div class="pd-label">Method</div><div class="pd-value empty" id="pvMethod">Not selected</div></div>
+        <div class="preview-divider"></div>
+        <div class="preview-detail"><div class="pd-label">Placement</div><div class="pd-value empty" id="pvPlacement">Not selected</div></div>
+        <div class="preview-divider"></div>
+        <div class="preview-detail"><div class="pd-label">Design Text</div><div class="pd-value empty" id="pvText">—</div></div>
+        <div class="preview-divider"></div>
+        <div class="preview-detail"><div class="pd-label">Colour</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div id="pvColorDot" style="width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:none"></div>
+            <div class="pd-value empty" id="pvColor">Not selected</div>
+          </div>
+        </div>
+        <div class="preview-divider"></div>
+        <div class="preview-detail"><div class="pd-label">Quantity</div><div class="pd-value" id="pvQty">1</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const toastEl = $('toast');
+
+function toast(msg, kind = '') {
+  toastEl.textContent = msg;
+  toastEl.className = 'toast show ' + kind;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { toastEl.className = 'toast ' + kind; }, 3000);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ---- STATE ----
+const state = {
+  step: 1,
+  productId: null,
+  productName: null,
+  productImage: null,
+  productPrice: null,
+  ownGarment: false,
+  customType: null,
+  placementArea: null,
+  threadColor: null,
+  designText: '',
+  designNotes: '',
+  customerName: '',
+  customerEmail: '',
+  customerPhone: '',
+  quantity: 1,
+};
+
+const TYPE_LABELS = {embroidery:'Embroidery', dtg:'DTG Print', 'screen-print':'Screen Print'};
+const PLACEMENT_LABELS = {
+  'front-center':'Front Center','back-center':'Back Center',
+  'left-chest':'Left Chest','right-chest':'Right Chest',
+  'left-sleeve':'Left Sleeve','right-sleeve':'Right Sleeve'
+};
+
+// ---- STEPPER ----
+function goToStep(n) {
+  state.step = n;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  if (n <= 4) $('panel' + n).classList.add('active');
+  else $('panelDone').classList.add('active');
+
+  document.querySelectorAll('.step-tab').forEach(t => {
+    const s = parseInt(t.dataset.step);
+    t.classList.remove('active', 'done');
+    if (s === n) t.classList.add('active');
+    else if (s < n) t.classList.add('done');
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updatePreview();
+}
+
+// ---- PRODUCTS ----
+async function loadProducts() {
+  try {
+    const res = await fetch('/api/products');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const items = (data.products || []).filter(p => p.available !== false);
+    const grid = $('garmentGrid');
+    grid.innerHTML = items.map(p => `
+      <div class="garment-card" data-id="${esc(p.id)}" data-name="${esc(p.name)}" data-image="${esc(p.image)}" data-price="${esc(p.price)}">
+        <span class="check">✓</span>
+        ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">` : `<div style="width:100%;aspect-ratio:4/5;background:var(--cream-2)"></div>`}
+        <div class="info">
+          <div class="gname">${esc(p.name)}</div>
+          <div class="gmeta">${esc(p.category)}</div>
+          <div class="gprice">${esc(p.price)}</div>
+        </div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.garment-card').forEach(card => {
+      card.addEventListener('click', () => selectGarment(card));
+    });
+  } catch (err) {
+    console.error('Failed to load products', err);
+    $('garmentGrid').innerHTML = '<div style="padding:24px;text-align:center;opacity:0.5;font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase">Could not load products</div>';
+  }
+}
+
+function selectGarment(card) {
+  document.querySelectorAll('.garment-card').forEach(c => c.classList.remove('selected'));
+  $('ownGarment').classList.remove('selected');
+  card.classList.add('selected');
+  state.productId = card.dataset.id;
+  state.productName = card.dataset.name;
+  state.productImage = card.dataset.image;
+  state.productPrice = card.dataset.price;
+  state.ownGarment = false;
+  $('toStep2').disabled = false;
+  updatePreview();
+}
+
+$('ownGarment').addEventListener('click', () => {
+  document.querySelectorAll('.garment-card').forEach(c => c.classList.remove('selected'));
+  $('ownGarment').classList.add('selected');
+  state.productId = null;
+  state.productName = 'Own Garment (send-in)';
+  state.productImage = null;
+  state.productPrice = null;
+  state.ownGarment = true;
+  $('toStep2').disabled = false;
+  updatePreview();
+});
+
+// ---- TYPE / PLACEMENT / COLOR ----
+document.querySelectorAll('#typeCards .radio-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('#typeCards .radio-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.customType = card.dataset.value;
+    validateStep2();
+    updatePreview();
+  });
+});
+
+document.querySelectorAll('#placementCards .placement-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('#placementCards .placement-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.placementArea = card.dataset.value;
+    validateStep2();
+    updatePreview();
+  });
+});
+
+document.querySelectorAll('#colorGrid .color-dot').forEach(dot => {
+  dot.addEventListener('click', () => {
+    document.querySelectorAll('#colorGrid .color-dot').forEach(d => d.classList.remove('selected'));
+    dot.classList.add('selected');
+    state.threadColor = dot.dataset.color;
+    updatePreview();
+  });
+});
+
+$('designText').addEventListener('input', (e) => {
+  state.designText = e.target.value;
+  updatePreview();
+});
+$('designNotes').addEventListener('input', (e) => {
+  state.designNotes = e.target.value;
+});
+
+function validateStep2() {
+  $('toStep3').disabled = !(state.customType && state.placementArea);
+}
+
+// ---- CONTACT ----
+function validateStep3() {
+  const name = $('custName').value.trim();
+  const email = $('custEmail').value.trim();
+  const qty = parseInt($('quantity').value);
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  $('toStep4').disabled = !(name && emailOk && qty >= 1);
+}
+$('custName').addEventListener('input', () => { state.customerName = $('custName').value.trim(); validateStep3(); updatePreview(); });
+$('custEmail').addEventListener('input', () => { state.customerEmail = $('custEmail').value.trim(); validateStep3(); });
+$('custPhone').addEventListener('input', () => { state.customerPhone = $('custPhone').value.trim(); });
+$('quantity').addEventListener('input', () => {
+  state.quantity = parseInt($('quantity').value) || 1;
+  validateStep3();
+  updatePreview();
+});
+
+// ---- NAVIGATION ----
+$('toStep2').addEventListener('click', () => goToStep(2));
+$('toStep3').addEventListener('click', () => goToStep(3));
+$('toStep4').addEventListener('click', () => { buildReview(); goToStep(4); });
+$('backStep1').addEventListener('click', () => goToStep(1));
+$('backStep2').addEventListener('click', () => goToStep(2));
+$('backStep3').addEventListener('click', () => goToStep(3));
+
+// ---- PREVIEW ----
+function updatePreview() {
+  const pv = $('previewVisual');
+  if (state.productImage) {
+    pv.innerHTML = `<img src="${esc(state.productImage)}" alt="${esc(state.productName)}">`;
+    if (state.placementArea && state.designText) {
+      const pos = getPlacementCSS(state.placementArea);
+      pv.innerHTML += `<div class="placement-indicator" style="${pos};color:${state.threadColor || 'var(--coral)'}">${esc(state.designText)}</div>`;
+    }
+  } else if (state.ownGarment) {
+    pv.innerHTML = '<div style="font-size:48px;opacity:0.3">📦</div>';
+  } else {
+    pv.innerHTML = '<span style="font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.35">Select a garment</span>';
+  }
+
+  setPreviewVal('pvGarment', state.productName);
+  setPreviewVal('pvMethod', state.customType ? TYPE_LABELS[state.customType] : null);
+  setPreviewVal('pvPlacement', state.placementArea ? PLACEMENT_LABELS[state.placementArea] : null);
+  setPreviewVal('pvText', state.designText || null);
+  $('pvQty').textContent = state.quantity;
+
+  if (state.threadColor) {
+    $('pvColorDot').style.display = 'block';
+    $('pvColorDot').style.background = state.threadColor;
+    $('pvColor').textContent = state.threadColor;
+    $('pvColor').classList.remove('empty');
+  } else {
+    $('pvColorDot').style.display = 'none';
+    $('pvColor').textContent = 'Not selected';
+    $('pvColor').classList.add('empty');
+  }
+}
+
+function setPreviewVal(id, val) {
+  const el = $(id);
+  if (val) { el.textContent = val; el.classList.remove('empty'); }
+  else { el.textContent = id === 'pvText' ? '—' : 'Not selected'; el.classList.add('empty'); }
+}
+
+function getPlacementCSS(p) {
+  const map = {
+    'front-center': 'top:30%;left:25%;width:50%;height:30%',
+    'back-center':  'top:25%;left:25%;width:50%;height:35%',
+    'left-chest':   'top:20%;left:10%;width:30%;height:20%',
+    'right-chest':  'top:20%;right:10%;left:auto;width:30%;height:20%',
+    'left-sleeve':  'top:25%;left:0;width:25%;height:18%',
+    'right-sleeve': 'top:25%;right:0;left:auto;width:25%;height:18%',
+  };
+  return map[p] || '';
+}
+
+// ---- REVIEW ----
+function buildReview() {
+  const rows = [
+    ['Garment', state.productName || 'Not selected'],
+    ['Method', TYPE_LABELS[state.customType] || '—'],
+    ['Placement', PLACEMENT_LABELS[state.placementArea] || '—'],
+    ['Thread / Ink', state.threadColor ? `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${state.threadColor};vertical-align:middle;border:1px solid var(--line)"></span> ${state.threadColor}` : '—'],
+    ['Design Text', state.designText || '—'],
+    ['Design Notes', state.designNotes || '—'],
+    ['Quantity', state.quantity],
+    ['Name', state.customerName],
+    ['Email', state.customerEmail],
+    ['Phone', state.customerPhone || '—'],
+  ];
+  $('reviewSummary').innerHTML = rows.map(([label, val]) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">
+      <span style="font-family:var(--mono);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;opacity:0.5">${label}</span>
+      <span style="font-weight:500;font-size:14px;text-align:right;max-width:60%;word-break:break-word">${val}</span>
+    </div>
+  `).join('');
+}
+
+// ---- SUBMIT ----
+$('submitOrder').addEventListener('click', async () => {
+  const btn = $('submitOrder');
+  btn.disabled = true;
+  btn.querySelector('span').textContent = 'Submitting…';
+
+  try {
+    const res = await fetch('/api/custom-orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        productId: state.productId,
+        productName: state.productName,
+        customType: state.customType,
+        placementArea: state.placementArea,
+        designText: state.designText || '',
+        designNotes: state.designNotes || '',
+        threadColor: state.threadColor || '',
+        quantity: state.quantity,
+        customerName: state.customerName,
+        customerEmail: state.customerEmail,
+        customerPhone: state.customerPhone || '',
+      }),
+    });
+
+    if (!res.ok) {
+      const msg = await res.text();
+      throw new Error(msg);
+    }
+
+    const data = await res.json();
+    $('confOrderId').textContent = 'Order #' + data.orderId;
+    goToStep(5);
+    toast('Order submitted successfully', 'ok');
+  } catch (err) {
+    toast(err.message || 'Failed to submit order', 'err');
+    btn.disabled = false;
+    btn.querySelector('span').textContent = 'Submit Custom Order';
+  }
+});
+
+$('newOrder')?.addEventListener('click', () => {
+  Object.assign(state, {
+    step:1, productId:null, productName:null, productImage:null, productPrice:null,
+    ownGarment:false, customType:null, placementArea:null, threadColor:null,
+    designText:'', designNotes:'', customerName:'', customerEmail:'', customerPhone:'', quantity:1,
+  });
+  $('designText').value = '';
+  $('designNotes').value = '';
+  $('custName').value = '';
+  $('custEmail').value = '';
+  $('custPhone').value = '';
+  $('quantity').value = '1';
+  document.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+  $('toStep2').disabled = true;
+  $('toStep3').disabled = true;
+  $('toStep4').disabled = true;
+  $('submitOrder').disabled = false;
+  $('submitOrder').querySelector('span').textContent = 'Submit Custom Order';
+  goToStep(1);
+});
+
+// ---- INIT ----
+loadProducts();
+</script>
+</body>
+</html>
