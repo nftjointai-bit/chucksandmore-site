@@ -311,7 +311,7 @@
 <script type="module">
 import {
   login, logout, getUser, requestPasswordRecovery, handleAuthCallback,
-  onAuthChange, AuthError, MissingIdentityError
+  onAuthChange, acceptInvite, AuthError, MissingIdentityError
 } from 'https://esm.sh/@netlify/identity@1?bundle';
 
 const $ = (id) => document.getElementById(id);
@@ -622,7 +622,15 @@ async function bootstrap() {
       if (pw && pw.length >= 8) {
         const { updateUser } = await import('https://esm.sh/@netlify/identity@1?bundle');
         await updateUser({ password: pw });
-        toast('Password updated', 'ok');
+        toast('Password updated — you can now sign in.', 'ok');
+      }
+    } else if (result?.type === 'confirmation') {
+      toast('Email confirmed — you are now signed in.', 'ok');
+    } else if (result?.type === 'invite') {
+      const pw = prompt('Welcome! Set a password to activate your account (min 8 chars):');
+      if (pw && pw.length >= 8 && result.token) {
+        await acceptInvite(result.token, pw);
+        toast('Account activated — you are now signed in.', 'ok');
       }
     }
   } catch (err) {
@@ -647,7 +655,26 @@ $('gateForm').addEventListener('submit', async (e) => {
     if (err instanceof MissingIdentityError) {
       errEl.textContent = 'Identity is not enabled yet. Invite an admin from the Netlify dashboard first.';
     } else if (err instanceof AuthError) {
-      errEl.textContent = err.status === 401 ? 'Invalid email or password.' : err.message;
+      const msg = (err.message || '').toLowerCase();
+      if (msg.includes('email not confirmed') || msg.includes('not confirmed')) {
+        errEl.innerHTML = 'Your email has not been confirmed yet. Check your inbox for the confirmation link. <a href="#" id="resendConfirm" style="color:var(--coral);text-decoration:underline">Resend confirmation email</a>';
+        const resendLink = document.getElementById('resendConfirm');
+        if (resendLink) {
+          resendLink.addEventListener('click', async (ev) => {
+            ev.preventDefault();
+            const email = $('email').value.trim();
+            if (!email) { toast('Enter your email first', 'err'); return; }
+            try {
+              await requestPasswordRecovery(email);
+              toast('Confirmation link sent to ' + email, 'ok');
+            } catch (e) {
+              toast(e.message || 'Could not send email', 'err');
+            }
+          });
+        }
+      } else {
+        errEl.textContent = err.status === 401 ? 'Invalid email or password.' : err.message;
+      }
     } else {
       errEl.textContent = err.message || 'Sign-in failed.';
     }
