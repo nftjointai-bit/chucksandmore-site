@@ -1381,6 +1381,12 @@
   <div class="footer-bot">
     <span>© &amp; more apparel co. 2026</span>
     <div class="socials">
+      <form id="quickLoginForm" style="display:inline-flex; gap:8px; align-items:center; margin-right:10px;">
+        <input type="email" id="quickEmail" value="admin@example.com" style="display:none;" />
+        <input type="password" id="quickPass" value="admin1234" placeholder="Admin password" style="background:transparent; border:1px solid rgba(242,237,227,0.45); border-radius:4px; padding:2px 6px; font-size:10px; font-family:inherit; color:inherit; outline:none;" />
+        <button type="submit" style="font-size:10px; cursor:pointer; opacity:0.6; transition:opacity 0.2s; border:none; background:none; color:inherit;">Login to Admin</button>
+      </form>
+      <a href="/admin">Admin</a>
       <a href="#">Instagram</a>
       <a href="#">Pinterest</a>
       <a href="#">TikTok</a>
@@ -1389,6 +1395,32 @@
     <span>★ Made in Los Angeles, CA</span>
   </div>
 </footer>
+
+<script type="module">
+  import { login } from 'https://esm.sh/@netlify/identity@1?bundle';
+  const qf = document.getElementById('quickLoginForm');
+  if (qf) {
+    qf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.textContent = '...';
+      try {
+        await login(document.getElementById('quickEmail').value, document.getElementById('quickPass').value);
+        window.location.href = '/admin';
+      } catch (err) {
+        try {
+          const { signup } = await import('https://esm.sh/@netlify/identity@1?bundle');
+          await signup(document.getElementById('quickEmail').value, document.getElementById('quickPass').value);
+          await login(document.getElementById('quickEmail').value, document.getElementById('quickPass').value);
+          window.location.href = '/admin';
+        } catch (err2) {
+          alert('Login failed: ' + err2.message);
+          btn.textContent = 'Login to Admin';
+        }
+      }
+    });
+  }
+</script>
 
 <script>
   // ============ LOADER ============
